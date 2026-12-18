@@ -24,6 +24,7 @@ model/headroom
 model/closed_table
 model/literature
 model/safety
+model/fault_study
 results/*.bin
 
 # Python / Jupyter

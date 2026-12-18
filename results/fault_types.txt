@@ -1,0 +1,57 @@
+condition          fault / method              cut    worse  engine vs table           max Vdc
+nominal            top_on / table           12.71%        8            0.00%            893.4 V
+nominal            top_on / engine          23.37%        7           12.52%            870.0 V
+nominal            top_off / table          17.11%        2            0.00%            893.4 V
+nominal            top_off / engine         38.85%        0           26.42%            870.0 V
+nominal            sensor / table           12.71%        8            0.00%            893.4 V
+nominal            sensor / engine (reconstr.)   23.32%       10           12.46%            870.0 V
+nominal            sensor / engine (raw sensor)   21.82%       41           10.75%            871.8 V
+hot_magnets        top_on / table           13.64%       12            0.00%            892.5 V
+hot_magnets        top_on / engine          22.93%       20           11.14%            870.0 V
+hot_magnets        top_off / table          18.72%        2            0.00%            892.5 V
+hot_magnets        top_off / engine         38.51%        0           24.62%            870.0 V
+hot_magnets        sensor / table           13.64%       12            0.00%            892.5 V
+hot_magnets        sensor / engine (reconstr.)   22.90%       25           11.10%            870.0 V
+hot_magnets        sensor / engine (raw sensor)   22.30%       39           10.37%            871.5 V
+L_minus20          top_on / table           12.37%       22            0.00%            891.4 V
+L_minus20          top_on / engine          22.89%       13           12.27%            870.0 V
+L_minus20          top_off / table          16.10%       12            0.00%            891.4 V
+L_minus20          top_off / engine         37.90%        0           26.26%            870.1 V
+L_minus20          sensor / table           12.37%       22            0.00%            891.4 V
+L_minus20          sensor / engine (reconstr.)   22.87%       17           12.25%            870.0 V
+L_minus20          sensor / engine (raw sensor)   21.19%       55           10.36%            872.0 V
+hot_and_L          top_on / table           13.75%       14            0.00%            890.2 V
+hot_and_L          top_on / engine          23.39%       13           11.50%            870.0 V
+hot_and_L          top_off / table          18.26%        9            0.00%            890.2 V
+hot_and_L          top_off / engine         39.54%        0           26.34%            870.0 V
+hot_and_L          sensor / table           13.75%       14            0.00%            890.2 V
+hot_and_L          sensor / engine (reconstr.)   23.36%       17           11.46%            870.0 V
+hot_and_L          sensor / engine (raw sensor)   21.91%       46            9.80%            871.9 V
+unusual_currents   top_on / table           11.69%       25            0.00%            909.7 V
+unusual_currents   top_on / engine          23.38%       15           13.51%            870.0 V
+unusual_currents   top_off / table          15.34%       15            0.00%            909.7 V
+unusual_currents   top_off / engine         37.50%        0           26.65%            870.0 V
+unusual_currents   sensor / table           11.69%       25            0.00%            909.7 V
+unusual_currents   sensor / engine (reconstr.)   23.35%       17           13.47%            870.0 V
+unusual_currents   sensor / engine (raw sensor)   21.92%       41           11.95%            872.0 V
+angle_error_3deg   top_on / table           12.72%        8            0.00%            893.4 V
+angle_error_3deg   top_on / engine          23.17%       10           12.29%            870.0 V
+angle_error_3deg   top_off / table          17.10%        1            0.00%            893.4 V
+angle_error_3deg   top_off / engine         38.44%        0           25.94%            870.0 V
+angle_error_3deg   sensor / table           12.72%        8            0.00%            893.4 V
+angle_error_3deg   sensor / engine (reconstr.)   23.15%       12           12.27%            870.0 V
+angle_error_3deg   sensor / engine (raw sensor)   21.69%       43           10.60%            871.5 V
+unbalanced         top_on / table           12.51%        9            0.00%            893.3 V
+unbalanced         top_on / engine          22.92%       15           12.20%            870.0 V
+unbalanced         top_off / table          16.94%        5            0.00%            893.3 V
+unbalanced         top_off / engine         38.38%        0           26.00%            870.0 V
+unbalanced         sensor / table           12.51%        9            0.00%            893.3 V
+unbalanced         sensor / engine (reconstr.)   22.87%       19           12.14%            870.0 V
+unbalanced         sensor / engine (raw sensor)   21.56%       44           10.66%            871.5 V
+combined           top_on / table           13.38%       17            0.00%            889.6 V
+combined           top_on / engine          23.36%        9           11.97%            870.0 V
+combined           top_off / table          18.35%        4            0.00%            905.9 V
+combined           top_off / engine         38.85%        0           25.51%            870.0 V
+combined           sensor / table           13.38%       17            0.00%            889.6 V
+combined           sensor / engine (reconstr.)   23.32%       14           11.93%            870.0 V
+combined           sensor / engine (raw sensor)   21.87%       44           10.27%            871.6 V
