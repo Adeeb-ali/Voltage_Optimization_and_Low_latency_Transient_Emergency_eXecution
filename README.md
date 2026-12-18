@@ -4,7 +4,9 @@ A closed-loop **safe-shutdown engine for a high-speed motor drive**, built and t
 When an inverter switch fails, VOLTE re-decides the healthy switches every **1 µs** to steer the motor flux down before shorting it, so the current surge that can demagnetise the magnets is **about 23 % smaller** than shorting at once.
 The motor is **simulated on the same chip, with assumed values**: no real motor, no real F1 data.
 
-![one fault on the board: the engine keeps the current near 650 A where a plain short swings to 1,500 A](docs/img/board_one_fault.png)
+![One fault on the board: shorting at once peaks at 1,506 A, the VOLTE engine at 651 A](results/video/current.gif)
+
+<sub>One fault at a favourable angle (57 % lower); the average over 3,456 faults is 23 % lower. Measured on the PYNQ-Z2.</sub>
 
 The whole test system runs on one chip: a detailed **virtual motor + fault injector**, the **VOLTE engine**, and a **hardware latency monitor**, connected by direct wires. The ARM core only configures the run and reads results from Jupyter.
 
