@@ -26,10 +26,43 @@ The whole test system runs on one chip: a detailed **virtual motor + fault injec
 
 This is an independent student project. It is not affiliated with, endorsed by or made with any Formula 1 team, manufacturer or the FIA; "F1" only describes the class of motor (power and speed) that the assumed values aim at.
 
+## Evidence: where every number comes from
+
+Every board number in this README can be checked against a file in this repository. **Board** means measured on the PYNQ-Z2; **simulation** means the C++ model on a PC.
+
+| Claim | Source | Evidence file |
+|---|---|---|
+| 256/256 decisions bit-exact with the C++ engine | board | [executed board notebook, section 1 "Replay"](jupyter/volte2/board_run_stride1/volte_optimisation_test.ipynb) · test vectors [`golden_replay.csv`](jupyter/volte2/golden_replay.csv) |
+| 80 cycles (stuck ON), 89 cycles (stuck OFF) | board, hardware counter | [executed board notebook, section 1 "Replay"](jupyter/volte2/board_run_stride1/volte_optimisation_test.ipynb) · co-simulation 80–89: [`hls/reports/engine/lat.rpt`](hls/reports/engine/lat.rpt) |
+| 22.9–23.4 % cut, 11.2–13.5 % below the stored table, Vmax 870 V | board, 3,456 faults | [`results_optimisation.json`](jupyter/volte2/board_run_stride1/results_optimisation.json) |
+| Stuck OFF 37.5–39.5 %, sensor fault, safety margin | board | same file, plus [`results_sensor_margin.json`](jupyter/volte2/board_run_stride1/results_sensor_margin.json) |
+| Engine not told the motor values, inductance sweep | board | [`results_blind.json`](jupyter/volte2/board_run_stride1/results_blind.json) · [`results_Lsweep.json`](jupyter/volte2/board_run_stride1/results_Lsweep.json) |
+| 1,506 A → 651 A (one fault), 909 V vs 870 V | board waveforms, 1 µs samples | [`case78_current.csv`](results/video/case78_current.csv) · [`table_909V_voltage.csv`](results/video/table_909V_voltage.csv) · [`capture_summary.json`](results/video/capture_summary.json) |
+| Cut against rotor angle | board | [`results/img/board_cut_vs_angle.png`](results/img/board_cut_vs_angle.png), drawn by the notebook |
+| Best reference controller found: 23.6–24.3 % | simulation | [`results/headroom_all.txt`](results/headroom_all.txt) |
+| Best fixed pattern only 12.9 % | simulation | oracle matrices, see [report §11](results/board_results_optimisation.md) |
+| Timing +0.512 ns, 155 DSP, 2.17 W | Vivado, for `volte_oc.bit` | [`vivado/reports/`](vivado/reports) |
+| Fixed point matches double precision (99.91 % identical decisions) | HLS C simulation | [`hls/reports/`](hls/reports) |
+
+**Check it yourself on a PYNQ-Z2 in 2 minutes:** copy `jupyter/volte2/` to the board, open a notebook in that folder and run:
+
+```python
+from volte_driver import *
+vol = Volte("volte_oc.bit")
+words, expected = load_golden(); golden_engine_params(vol); vol.clear_latency()
+got = vol.replay(words); lat = vol.latency()
+print("bit-exact %d / %d, latency %d cycles" % (int(np.sum(got == expected)), len(expected), lat["max"]))
+cases = load_cases(); cond = cases["conditions"][0]; k = cond["cases"][78]
+print("short now %.0f A, VOLTE %.0f A" % (vol.run(cond, k, MODE_OPEN, 0, log=False)["pk"], vol.run(cond, k, MODE_CLOSED, log=False)["pk"]))
+```
+
+Expected output: `bit-exact 256 / 256, latency 80 cycles` and `short now 1506 A, VOLTE 651 A`. The run is deterministic, so you get the same numbers.
+
 ---
 
 ## Contents
 
+- [Evidence: where every number comes from](#evidence-where-every-number-comes-from)
 1. [The problem](#1-the-problem)
 2. [The idea: steer the flux, then short](#2-the-idea-steer-the-flux-then-short)
 3. [System architecture](#3-system-architecture)
@@ -150,6 +183,12 @@ The cut depends strongly on the rotor angle at the fault: about **5 % near 0° /
 
 **Latency** (hardware counter on the fast path): every decision took **80 cycles = 0.80 µs** for stuck ON and **89 cycles = 0.89 µs** for stuck OFF, against a budget of 100 cycles. This is the engine's decision time only; **detecting the fault is not included**. With 0–5 µs of detection delay and up to 5 A of sensor noise the cut stays at 23.1–23.4 %.
 
+The same limit in one fault, recorded on the board (`unusual_currents` fault 134, where the stored table goes highest):
+
+![DC-link voltage on the board: the stored table reaches 909 V, over the 900 V limit; VOLTE stays at 870 V](results/video/voltage.gif)
+
+<sub>In this fault VOLTE keeps the voltage under the limit, but its peak current (1,591 A) is higher than the table's (1,492 A); both are below shorting at once (1,774 A).</sub>
+
 **Replay test:** 256 raw state packets streamed from DDR through the engine: **256/256 decisions bit-exact** with the C++ engine, on both bitstreams.
 
 ### 4.3 Other fault types
@@ -176,6 +215,8 @@ Inductance sweep, not told: L −5 % → 22.91 %, −10 % → 21.99 %, −15 % �
 ### 4.5 Ceiling: the best reference controller found
 
 `roll2` (in `model/headroom.cpp`) knows the true detailed motor, tries every two-period sequence of the 9 states every 1 µs, scores each exactly by simulating the short afterwards, and has no time limit. It reaches **23.59–24.26 %**; the engine reaches **94.5–97.4 %** of it. This is the best controller found, not a proof of the best possible.
+
+<img src="results/video/bars.png" width="480" alt="Nominal motor: stored table 12.7 %, VOLTE 23.4 %, best reference controller found 24.0 %">
 
 ### 4.6 Why the first study's 25 % does not apply
 
