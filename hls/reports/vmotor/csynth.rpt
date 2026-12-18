@@ -1,0 +1,1136 @@
+
+
+================================================================
+== Synthesis Summary Report of 'volte_vmotor'
+================================================================
++ General Information: 
+    * Date:           Fri Dec 18 16:31:48 2026
+    * Version:        2026.1 (Build 6493734 on Jun 16 2026)
+    * Project:        work_vmotor
+    * Solution:       hls (Vivado IP Flow Target)
+    * Product family: zynq
+    * Target device:  xc7z020-clg400-1
+    
+
+* Performance & Resource Estimates: 
++------------------------------------------+--------+---------------+----------+---------+------+----------+---------+-----------+-------+---------+----------+-------------+-------------+-----+
+|                  Modules                 |  Issue |               | Iteration|         | Trip |          |       Latency       |       |         |          |             |             |     |
+|                  & Loops                 |  Type  | Violation Type|  Latency | Interval| Count| Pipelined| (cycles)|    (ns)   | Slack |  BRAM   |    DSP   |      FF     |     LUT     | URAM|
++------------------------------------------+--------+---------------+----------+---------+------+----------+---------+-----------+-------+---------+----------+-------------+-------------+-----+
+|+ volte_vmotor                            |  Timing|              -|         -|        -|     -|        no|        -|          -|  -1.73|  2 (~0%)|  59 (26%)|  20033 (18%)|  27480 (51%)|    -|
+| o REPLAY                                 |       -|              -|        29|        -|     -|        no|        -|          -|   7.00|        -|         -|            -|            -|    -|
+|  + volte_vmotor_Pipeline_RD              |       -|              -|         -|        7|     -|       yes|        7|     70.000|   0.00|        -|         -|    169 (~0%)|     71 (~0%)|    -|
+|   o RD                                   |       -|              -|         2|        1|     5|       yes|        5|     50.000|   7.00|        -|         -|            -|            -|    -|
+| o STEP                                   |       -|              -|      2101|        -|     -|        no|        -|          -|   7.00|        -|         -|            -|            -|    -|
+|  + toAbc_float_s                         |       -|              -|         -|       54|     -|        no|       54|    540.000|   0.06|        -|    7 (3%)|    1109 (1%)|    1464 (2%)|    -|
+|   o VITIS_LOOP_56_1                      |       -|              -|        13|        -|     3|        no|       39|    390.000|   7.00|        -|         -|            -|            -|    -|
+|  + step_float_s                          |  Timing|              -|         -|     1945|     -|        no|     1945|  1.945e+04|  -1.73|        -|  49 (22%)|  12400 (11%)|  16699 (31%)|    -|
+|   + toAbc_float_s                        |       -|              -|         -|       54|     -|        no|       54|    540.000|   0.06|        -|    7 (3%)|    1109 (1%)|    1464 (2%)|    -|
+|    o VITIS_LOOP_56_1                     |       -|              -|        13|        -|     3|        no|       39|    390.000|   7.00|        -|         -|            -|            -|    -|
+|   + resolve_float_s                      |  Timing|              -|         -|     1385|     -|        no|     1385|  1.385e+04|  -1.73|        -|   16 (7%)|    4338 (4%)|   6060 (11%)|    -|
+|    o VITIS_LOOP_103_1                    |       -|              -|        10|        -|     3|        no|       30|    300.000|   7.00|        -|         -|            -|            -|    -|
+|    o VITIS_LOOP_111_2                    |       -|              -|       334|        -|     4|        no|     1335|  1.335e+04|   7.00|        -|         -|            -|            -|    -|
+|     + deriv_float_s                      |  Timing|              -|         -|      112|     -|        no|      112|  1.120e+03|  -1.73|        -|   14 (6%)|    2873 (2%)|    3563 (6%)|    -|
+|      + harmonics_float_s                 |       -|              -|         -|       38|     -|        no|       38|    380.000|   0.34|        -|    7 (3%)|    1306 (1%)|    1532 (2%)|    -|
+|     + dik_float_s                        |       -|              -|         -|       37|     -|        no|       37|    370.000|   0.56|        -|    7 (3%)|    1083 (1%)|    1537 (2%)|    -|
+|     + harmonics_float_s                  |       -|              -|         -|       38|     -|        no|       38|    380.000|   0.34|        -|    7 (3%)|    1306 (1%)|    1532 (2%)|    -|
+|     o VITIS_LOOP_127_3                   |       -|              -|        15|        -|     3|        no|       45|    450.000|   7.00|        -|         -|            -|            -|    -|
+|     o VITIS_LOOP_136_4                   |       -|              -|        12|        -|     3|        no|       36|    360.000|   7.00|        -|         -|            -|            -|    -|
+|     o VITIS_LOOP_145_5                   |       -|              -|         3|        -|     2|        no|        6|     60.000|   7.00|        -|         -|            -|            -|    -|
+|     o VITIS_LOOP_150_6                   |       -|              -|         8|        -|     3|        no|       24|    240.000|   7.00|        -|         -|            -|            -|    -|
+|   + deriv_float_s                        |  Timing|              -|         -|      112|     -|        no|      112|  1.120e+03|  -1.73|        -|   14 (6%)|    2873 (2%)|    3563 (6%)|    -|
+|    + harmonics_float_s                   |       -|              -|         -|       38|     -|        no|       38|    380.000|   0.34|        -|    7 (3%)|    1306 (1%)|    1532 (2%)|    -|
+|   + step_float_Outline_VITIS_LOOP_179_1  |       -|              -|         -|       34|     -|        no|       34|    340.000|   0.56|        -|         -|    179 (~0%)|    234 (~0%)|    -|
+|    o VITIS_LOOP_179_1                    |       -|              -|        11|        -|     3|        no|       33|    330.000|   7.00|        -|         -|            -|            -|    -|
+|   + step_float_Outline_VITIS_LOOP_185_2  |       -|              -|         -|       34|     -|        no|       34|    340.000|   0.56|        -|         -|    179 (~0%)|    234 (~0%)|    -|
+|    o VITIS_LOOP_185_2                    |       -|              -|        11|        -|     3|        no|       33|    330.000|   7.00|        -|         -|            -|            -|    -|
+|   + step_float_Outline_VITIS_LOOP_192_3  |       -|              -|         -|       25|     -|        no|       25|    250.000|   0.59|        -|         -|    213 (~0%)|     542 (1%)|    -|
+|    o VITIS_LOOP_192_3                    |       -|              -|         8|        -|     3|        no|       24|    240.000|   7.00|        -|         -|            -|            -|    -|
+|  o VITIS_LOOP_159_1                      |       -|              -|         6|        -|     3|        no|       18|    180.000|   7.00|        -|         -|            -|            -|    -|
++------------------------------------------+--------+---------------+----------+---------+------+----------+---------+-----------+-------+---------+----------+-------------+-------------+-----+
+    Name Prefix: '+' for module, 'o' for loop, '*' for dataflow
+
+
+================================================================
+== HW Interfaces
+================================================================
+* M_AXI
++------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| Interface  | Read/Write | Data Width | Address Width | Latency | Offset | Register | Max Widen | Max Read     | Max Write    | Num Read    | Num Write   | Resource Estimate |
+|            |            | (SW->HW)   |               |         |        |          | Bitwidth  | Burst Length | Burst Length | Outstanding | Outstanding |                   |
++------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+| m_axi_gmem | READ_WRITE | 32 -> 32   | 64            | 0       | slave  | 0        | 32        | 16           | 16           | 16          | 16          | BRAM=2            |
++------------+------------+------------+---------------+---------+--------+----------+-----------+--------------+--------------+-------------+-------------+-------------------+
+
+* S_AXILITE Interfaces
++------------+------------+---------------+--------+----------+
+| Interface  | Data Width | Address Width | Offset | Register |
++------------+------------+---------------+--------+----------+
+| s_axi_ctrl | 32         | 9             | 16     | 0        |
++------------+------------+---------------+--------+----------+
+
+* S_AXILITE Registers
++------------+---------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| Interface  | Register      | Offset | Width | Access | Description                      | Bit Fields                                                           |
++------------+---------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+| s_axi_ctrl | CTRL          | 0x00   | 32    | RW     | Control signals                  | 0=AP_START 1=AP_DONE 2=AP_IDLE 3=AP_READY 7=AUTO_RESTART 9=INTERRUPT |
+| s_axi_ctrl | GIER          | 0x04   | 32    | RW     | Global Interrupt Enable Register | 0=Enable                                                             |
+| s_axi_ctrl | IP_IER        | 0x08   | 32    | RW     | IP Interrupt Enable Register     | 0=CHAN0_INT_EN 1=CHAN1_INT_EN                                        |
+| s_axi_ctrl | IP_ISR        | 0x0c   | 32    | RW     | IP Interrupt Status Register     | 0=CHAN0_INT_ST 1=CHAN1_INT_ST                                        |
+| s_axi_ctrl | gmem_r_1      | 0x10   | 32    | W      | Data signal of gmem_r            |                                                                      |
+| s_axi_ctrl | gmem_r_2      | 0x14   | 32    | W      | Data signal of gmem_r            |                                                                      |
+| s_axi_ctrl | psi1          | 0x1c   | 32    | W      | Data signal of psi1              |                                                                      |
+| s_axi_ctrl | psi5          | 0x24   | 32    | W      | Data signal of psi5              |                                                                      |
+| s_axi_ctrl | Ld            | 0x2c   | 32    | W      | Data signal of Ld                |                                                                      |
+| s_axi_ctrl | Lq            | 0x34   | 32    | W      | Data signal of Lq                |                                                                      |
+| s_axi_ctrl | R             | 0x3c   | 32    | W      | Data signal of R                 |                                                                      |
+| s_axi_ctrl | satK          | 0x44   | 32    | W      | Data signal of satK              |                                                                      |
+| s_axi_ctrl | invSatI2      | 0x4c   | 32    | W      | Data signal of invSatI2          |                                                                      |
+| s_axi_ctrl | Rimb          | 0x54   | 32    | W      | Data signal of Rimb              |                                                                      |
+| s_axi_ctrl | Cdc           | 0x5c   | 32    | W      | Data signal of Cdc               |                                                                      |
+| s_axi_ctrl | vdrop         | 0x64   | 32    | W      | Data signal of vdrop             |                                                                      |
+| s_axi_ctrl | w             | 0x6c   | 32    | W      | Data signal of w                 |                                                                      |
+| s_axi_ctrl | cw            | 0x74   | 32    | W      | Data signal of cw                |                                                                      |
+| s_axi_ctrl | sw            | 0x7c   | 32    | W      | Data signal of sw                |                                                                      |
+| s_axi_ctrl | dt            | 0x84   | 32    | W      | Data signal of dt                |                                                                      |
+| s_axi_ctrl | id0           | 0x8c   | 32    | W      | Data signal of id0               |                                                                      |
+| s_axi_ctrl | iq0           | 0x94   | 32    | W      | Data signal of iq0               |                                                                      |
+| s_axi_ctrl | c0            | 0x9c   | 32    | W      | Data signal of c0                |                                                                      |
+| s_axi_ctrl | s0            | 0xa4   | 32    | W      | Data signal of s0                |                                                                      |
+| s_axi_ctrl | vdc0          | 0xac   | 32    | W      | Data signal of vdc0              |                                                                      |
+| s_axi_ctrl | mode          | 0xb4   | 32    | W      | Data signal of mode              |                                                                      |
+| s_axi_ctrl | opt           | 0xbc   | 32    | W      | Data signal of opt               |                                                                      |
+| s_axi_ctrl | nper          | 0xc4   | 32    | W      | Data signal of nper              |                                                                      |
+| s_axi_ctrl | ndec_max      | 0xcc   | 32    | W      | Data signal of ndec_max          |                                                                      |
+| s_axi_ctrl | nsteps        | 0xd4   | 32    | W      | Data signal of nsteps            |                                                                      |
+| s_axi_ctrl | seg_steps     | 0xdc   | 32    | W      | Data signal of seg_steps         |                                                                      |
+| s_axi_ctrl | nvec          | 0xe4   | 32    | W      | Data signal of nvec              |                                                                      |
+| s_axi_ctrl | log_en        | 0xec   | 32    | W      | Data signal of log_en            |                                                                      |
+| s_axi_ctrl | pk_demag      | 0xf4   | 32    | R      | Data signal of pk_demag          |                                                                      |
+| s_axi_ctrl | pk_demag_ctrl | 0xf8   | 32    | R      | Control signal of pk_demag       | 0=pk_demag_ap_vld                                                    |
+| s_axi_ctrl | vmax_out      | 0x104  | 32    | R      | Data signal of vmax_out          |                                                                      |
+| s_axi_ctrl | vmax_out_ctrl | 0x108  | 32    | R      | Control signal of vmax_out       | 0=vmax_out_ap_vld                                                    |
+| s_axi_ctrl | ipk_out       | 0x114  | 32    | R      | Data signal of ipk_out           |                                                                      |
+| s_axi_ctrl | ipk_out_ctrl  | 0x118  | 32    | R      | Control signal of ipk_out        | 0=ipk_out_ap_vld                                                     |
+| s_axi_ctrl | ndec_out      | 0x124  | 32    | R      | Data signal of ndec_out          |                                                                      |
+| s_axi_ctrl | ndec_out_ctrl | 0x128  | 32    | R      | Control signal of ndec_out       | 0=ndec_out_ap_vld                                                    |
++------------+---------------+--------+-------+--------+----------------------------------+----------------------------------------------------------------------+
+
+* AXIS
++-----------+-----------+---------------+-------+--------+--------+
+| Interface | Direction | Register Mode | TDATA | TREADY | TVALID |
++-----------+-----------+---------------+-------+--------+--------+
+| dec_in    | in        | both          | 32    | 1      | 1      |
+| st_out    | out       | both          | 160   | 1      | 1      |
++-----------+-----------+---------------+-------+--------+--------+
+
+* TOP LEVEL CONTROL
++-----------+------------+-----------+
+| Interface | Type       | Ports     |
++-----------+------------+-----------+
+| ap_clk    | clock      | ap_clk    |
+| ap_rst_n  | reset      | ap_rst_n  |
+| interrupt | interrupt  | interrupt |
+| ap_ctrl   | ap_ctrl_hs |           |
++-----------+------------+-----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++-----------+-----------+--------------------------+
+| Argument  | Direction | Datatype                 |
++-----------+-----------+--------------------------+
+| st_out    | out       | stream<ap_uint<160>, 0>& |
+| dec_in    | in        | stream<ap_uint<32>, 0>&  |
+| gmem      | inout     | ap_uint<32>*             |
+| psi1      | in        | float                    |
+| psi5      | in        | float                    |
+| Ld        | in        | float                    |
+| Lq        | in        | float                    |
+| R         | in        | float                    |
+| satK      | in        | float                    |
+| invSatI2  | in        | float                    |
+| Rimb      | in        | float                    |
+| Cdc       | in        | float                    |
+| vdrop     | in        | float                    |
+| w         | in        | float                    |
+| cw        | in        | float                    |
+| sw        | in        | float                    |
+| dt        | in        | float                    |
+| id0       | in        | float                    |
+| iq0       | in        | float                    |
+| c0        | in        | float                    |
+| s0        | in        | float                    |
+| vdc0      | in        | float                    |
+| mode      | in        | int                      |
+| opt       | in        | int                      |
+| nper      | in        | int                      |
+| ndec_max  | in        | int                      |
+| nsteps    | in        | int                      |
+| seg_steps | in        | int                      |
+| nvec      | in        | int                      |
+| log_en    | in        | int                      |
+| pk_demag  | out       | float*                   |
+| vmax_out  | out       | float*                   |
+| ipk_out   | out       | float*                   |
+| ndec_out  | out       | int*                     |
++-----------+-----------+--------------------------+
+
+* SW-to-HW Mapping
++-----------+--------------+-----------+----------+------------------------------------------+
+| Argument  | HW Interface | HW Type   | HW Usage | HW Info                                  |
++-----------+--------------+-----------+----------+------------------------------------------+
+| st_out    | st_out       | interface |          |                                          |
+| dec_in    | dec_in       | interface |          |                                          |
+| gmem      | m_axi_gmem   | interface |          | channel=0                                |
+| gmem      | s_axi_ctrl   | register  | offset   | name=gmem_r_1 offset=0x10 range=32       |
+| gmem      | s_axi_ctrl   | register  | offset   | name=gmem_r_2 offset=0x14 range=32       |
+| psi1      | s_axi_ctrl   | register  |          | name=psi1 offset=0x1c range=32           |
+| psi5      | s_axi_ctrl   | register  |          | name=psi5 offset=0x24 range=32           |
+| Ld        | s_axi_ctrl   | register  |          | name=Ld offset=0x2c range=32             |
+| Lq        | s_axi_ctrl   | register  |          | name=Lq offset=0x34 range=32             |
+| R         | s_axi_ctrl   | register  |          | name=R offset=0x3c range=32              |
+| satK      | s_axi_ctrl   | register  |          | name=satK offset=0x44 range=32           |
+| invSatI2  | s_axi_ctrl   | register  |          | name=invSatI2 offset=0x4c range=32       |
+| Rimb      | s_axi_ctrl   | register  |          | name=Rimb offset=0x54 range=32           |
+| Cdc       | s_axi_ctrl   | register  |          | name=Cdc offset=0x5c range=32            |
+| vdrop     | s_axi_ctrl   | register  |          | name=vdrop offset=0x64 range=32          |
+| w         | s_axi_ctrl   | register  |          | name=w offset=0x6c range=32              |
+| cw        | s_axi_ctrl   | register  |          | name=cw offset=0x74 range=32             |
+| sw        | s_axi_ctrl   | register  |          | name=sw offset=0x7c range=32             |
+| dt        | s_axi_ctrl   | register  |          | name=dt offset=0x84 range=32             |
+| id0       | s_axi_ctrl   | register  |          | name=id0 offset=0x8c range=32            |
+| iq0       | s_axi_ctrl   | register  |          | name=iq0 offset=0x94 range=32            |
+| c0        | s_axi_ctrl   | register  |          | name=c0 offset=0x9c range=32             |
+| s0        | s_axi_ctrl   | register  |          | name=s0 offset=0xa4 range=32             |
+| vdc0      | s_axi_ctrl   | register  |          | name=vdc0 offset=0xac range=32           |
+| mode      | s_axi_ctrl   | register  |          | name=mode offset=0xb4 range=32           |
+| opt       | s_axi_ctrl   | register  |          | name=opt offset=0xbc range=32            |
+| nper      | s_axi_ctrl   | register  |          | name=nper offset=0xc4 range=32           |
+| ndec_max  | s_axi_ctrl   | register  |          | name=ndec_max offset=0xcc range=32       |
+| nsteps    | s_axi_ctrl   | register  |          | name=nsteps offset=0xd4 range=32         |
+| seg_steps | s_axi_ctrl   | register  |          | name=seg_steps offset=0xdc range=32      |
+| nvec      | s_axi_ctrl   | register  |          | name=nvec offset=0xe4 range=32           |
+| log_en    | s_axi_ctrl   | register  |          | name=log_en offset=0xec range=32         |
+| pk_demag  | s_axi_ctrl   | register  |          | name=pk_demag offset=0xf4 range=32       |
+| pk_demag  | s_axi_ctrl   | register  |          | name=pk_demag_ctrl offset=0xf8 range=32  |
+| vmax_out  | s_axi_ctrl   | register  |          | name=vmax_out offset=0x104 range=32      |
+| vmax_out  | s_axi_ctrl   | register  |          | name=vmax_out_ctrl offset=0x108 range=32 |
+| ipk_out   | s_axi_ctrl   | register  |          | name=ipk_out offset=0x114 range=32       |
+| ipk_out   | s_axi_ctrl   | register  |          | name=ipk_out_ctrl offset=0x118 range=32  |
+| ndec_out  | s_axi_ctrl   | register  |          | name=ndec_out offset=0x124 range=32      |
+| ndec_out  | s_axi_ctrl   | register  |          | name=ndec_out_ctrl offset=0x128 range=32 |
++-----------+--------------+-----------+----------+------------------------------------------+
+
+
+================================================================
+== M_AXI Burst Information
+================================================================
+ Note: All burst requests might be further partitioned into multiple requests during RTL generation based on max_read_burst_length or max_write_burst_length settings.
+
+* Inferred Burst Summary
++--------------+-----------+--------+-------+------+----------------------------+
+| HW Interface | Direction | Length | Width | Loop | Loop Location              |
++--------------+-----------+--------+-------+------+----------------------------+
+| m_axi_gmem   | read      | 5      | 32    | RD   | src/volte_vmotor.cpp:97:13 |
+| m_axi_gmem   | write     | 4      | 32    |      |                            |
++--------------+-----------+--------+-------+------+----------------------------+
+
+* All M_AXI Variable Accesses
++--------------+----------+-----------------------------+-----------+--------------+--------+------+----------------------------+------------+--------------------------------------------------------------------------------------------------------+
+| HW Interface | Variable | Access Location             | Direction | Burst Status | Length | Loop | Loop Location              | Resolution | Problem                                                                                                |
++--------------+----------+-----------------------------+-----------+--------------+--------+------+----------------------------+------------+--------------------------------------------------------------------------------------------------------+
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:99:23  | read      | Widen Fail   |        | RD   | src/volte_vmotor.cpp:97:13 | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 32 |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:99:23  | read      | Fail         |        |      |                            | 214-231    | Access is clobbered by store                                                                           |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:99:23  | read      | Inferred     | 5      | RD   | src/volte_vmotor.cpp:97:13 |            |                                                                                                        |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:102:32 | write     | Fail         |        |      |                            | 214-231    | Access is clobbered by load                                                                            |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:137:38 | write     | Widen Fail   |        |      |                            | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 32 |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:137:38 | write     | Fail         |        | STEP | src/volte_vmotor.cpp:123:5 | 214-232    | Access call is in the conditional branch                                                               |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:137:38 | write     | Inferred     | 4      | STEP | src/volte_vmotor.cpp:123:5 |            |                                                                                                        |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:138:38 | write     | Widen Fail   |        |      |                            | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 32 |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:138:38 | write     | Fail         |        | STEP | src/volte_vmotor.cpp:123:5 | 214-232    | Access call is in the conditional branch                                                               |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:138:38 | write     | Inferred     | 4      | STEP | src/volte_vmotor.cpp:123:5 |            |                                                                                                        |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:139:38 | write     | Widen Fail   |        |      |                            | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 32 |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:139:38 | write     | Fail         |        | STEP | src/volte_vmotor.cpp:123:5 | 214-232    | Access call is in the conditional branch                                                               |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:139:38 | write     | Inferred     | 4      | STEP | src/volte_vmotor.cpp:123:5 |            |                                                                                                        |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:140:38 | write     | Widen Fail   |        |      |                            | 214-353    | Could not widen since type i32 size is greater than or equal to the max_widen_bitwidth threshold of 32 |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:140:38 | write     | Fail         |        | STEP | src/volte_vmotor.cpp:123:5 | 214-232    | Access call is in the conditional branch                                                               |
+| m_axi_gmem   | gmem     | src/volte_vmotor.cpp:140:38 | write     | Inferred     | 4      | STEP | src/volte_vmotor.cpp:123:5 |            |                                                                                                        |
++--------------+----------+-----------------------------+-----------+--------------+--------+------+----------------------------+------------+--------------------------------------------------------------------------------------------------------+
+
+    * Resolution URL: docs.amd.com/access/sources/dita/topic?Doc_Version=2026.1%20English&url=ug1448-hls-guidance&resourceid=XXX-YYY.html (replace XXX-YYY with column value)
+
+================================================================
+== Bind Op Report
+================================================================
++-------------------------------------------------------+-----+--------+--------------------+-----------+--------------------------+---------+
+| Name                                                  | DSP | Pragma | Variable           | Op        | Impl                     | Latency |
++-------------------------------------------------------+-----+--------+--------------------+-----------+--------------------------+---------+
+| + volte_vmotor                                        | 59  |        |                    |           |                          |         |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | sw_read            | adapter   | s_axilite                | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | w_read             | adapter   | s_axilite                | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | Ld_read            | adapter   | s_axilite                | 0       |
+|   icmp_ln89_fu_961_p2                                 |     |        | icmp_ln89          | seteq     | auto                     | 0       |
+|   mul_13ns_15ns_27_1_1_U206                           | 1   |        | mul_ln117          | mul       | auto                     | 0       |
+|   mul_10ns_12ns_21_1_1_U207                           | 1   |        | mul_ln117_1        | mul       | auto                     | 0       |
+|   mul_10ns_12ns_21_1_1_U208                           | 1   |        | mul_ln117_2        | mul       | auto                     | 0       |
+|   icmp_ln118_fu_1311_p2                               |     |        | icmp_ln118         | setlt     | auto                     | 0       |
+|   add_ln118_3_fu_1316_p2                              |     |        | add_ln118_3        | add       | fabric                   | 0       |
+|   seg_3_fu_1321_p3                                    |     |        | seg_3              | select    | auto_sel                 | 0       |
+|   icmp_ln120_fu_1143_p2                               |     |        | icmp_ln120         | setne     | auto                     | 0       |
+|   icmp_ln120_1_fu_1149_p2                             |     |        | icmp_ln120_1       | seteq     | auto                     | 0       |
+|   or_ln120_fu_1155_p2                                 |     |        | or_ln120           | or        | auto                     | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | tmp_1              | fcmp      | auto                     | 1       |
+|   and_ln120_fu_1161_p2                                |     |        | and_ln120          | and       | auto                     | 0       |
+|   xor_ln120_fu_1175_p2                                |     |        | xor_ln120          | xor       | auto                     | 0       |
+|   pk_fu_1197_p3                                       |     |        | pk                 | select    | auto_sel                 | 0       |
+|   icmp_ln126_fu_975_p2                                |     |        | icmp_ln126         | seteq     | auto                     | 0       |
+|   icmp_ln136_fu_981_p2                                |     |        | icmp_ln136         | setne     | auto                     | 0       |
+|   icmp_ln146_fu_987_p2                                |     |        | icmp_ln146         | seteq     | auto                     | 0       |
+|   icmp_ln123_fu_1338_p2                               |     |        | icmp_ln123         | setlt     | auto                     | 0       |
+|   add_ln123_fu_1343_p2                                |     |        | add_ln123          | add       | fabric                   | 0       |
+|   icmp_ln124_fu_1353_p2                               |     |        | icmp_ln124         | seteq     | auto                     | 0       |
+|   icmp_ln127_fu_1359_p2                               |     |        | icmp_ln127         | setlt     | auto                     | 0       |
+|   fpext_32ns_64_2_no_dsp_1_U200                       |     |        | pf                 | fpext     | auto                     | 1       |
+|   sub_ln130_fu_1811_p2                                |     |        | sub_ln130          | sub       | fabric                   | 0       |
+|   select_ln130_fu_1817_p3                             |     |        | select_ln130       | select    | auto_sel                 | 0       |
+|   icmp_ln130_fu_1824_p2                               |     |        | icmp_ln130         | seteq     | auto                     | 0       |
+|   sub_ln130_1_fu_1829_p2                              |     |        | sub_ln130_1        | sub       | fabric                   | 0       |
+|   icmp_ln130_1_fu_1839_p2                             |     |        | icmp_ln130_1       | setgt     | auto                     | 0       |
+|   add_ln130_fu_1845_p2                                |     |        | add_ln130          | add       | fabric                   | 0       |
+|   sub_ln130_2_fu_1851_p2                              |     |        | sub_ln130_2        | sub       | fabric                   | 0       |
+|   select_ln130_1_fu_1857_p3                           |     |        | select_ln130_1     | select    | auto_sel                 | 0       |
+|   icmp_ln130_2_fu_1865_p2                             |     |        | icmp_ln130_2       | seteq     | auto                     | 0       |
+|   icmp_ln130_3_fu_2263_p2                             |     |        | icmp_ln130_3       | setlt     | auto                     | 0       |
+|   select_ln130_16_fu_2268_p3                          |     |        | select_ln130_16    | select    | auto_sel                 | 0       |
+|   ashr_ln130_fu_2278_p2                               |     |        | ashr_ln130         | ashr      | auto_pipe                | 0       |
+|   select_ln130_2_fu_2287_p3                           |     |        | select_ln130_2     | select    | auto_sel                 | 0       |
+|   icmp_ln130_4_fu_2391_p2                             |     |        | icmp_ln130_4       | setlt     | auto                     | 0       |
+|   shl_ln130_fu_2399_p2                                |     |        | shl_ln130          | shl       | auto_pipe                | 0       |
+|   ia_3_fu_2446_p8                                     |     |        | select_ln130_3     | select    | auto_sel                 | 0       |
+|   xor_ln130_fu_2412_p2                                |     |        | xor_ln130          | xor       | auto                     | 0       |
+|   and_ln130_fu_2417_p2                                |     |        | and_ln130          | and       | auto                     | 0       |
+|   or_ln130_fu_2422_p2                                 |     |        | or_ln130           | or        | auto                     | 0       |
+|   xor_ln130_1_fu_2426_p2                              |     |        | xor_ln130_1        | xor       | auto                     | 0       |
+|   and_ln130_1_fu_2432_p2                              |     |        | and_ln130_1        | and       | auto                     | 0       |
+|   sparsemux_9_3_25_1_1_U211                           |     |        | ia_3               | sparsemux | onehotencoding_realdef   | 0       |
+|   fpext_32ns_64_2_no_dsp_1_U201                       |     |        | pf_1               | fpext     | auto                     | 1       |
+|   sub_ln130_3_fu_1889_p2                              |     |        | sub_ln130_3        | sub       | fabric                   | 0       |
+|   select_ln130_4_fu_1895_p3                           |     |        | select_ln130_4     | select    | auto_sel                 | 0       |
+|   icmp_ln130_5_fu_1902_p2                             |     |        | icmp_ln130_5       | seteq     | auto                     | 0       |
+|   sub_ln130_4_fu_1907_p2                              |     |        | sub_ln130_4        | sub       | fabric                   | 0       |
+|   icmp_ln130_6_fu_1917_p2                             |     |        | icmp_ln130_6       | setgt     | auto                     | 0       |
+|   add_ln130_1_fu_1923_p2                              |     |        | add_ln130_1        | add       | fabric                   | 0       |
+|   sub_ln130_5_fu_1929_p2                              |     |        | sub_ln130_5        | sub       | fabric                   | 0       |
+|   select_ln130_5_fu_1935_p3                           |     |        | select_ln130_5     | select    | auto_sel                 | 0       |
+|   icmp_ln130_7_fu_1943_p2                             |     |        | icmp_ln130_7       | seteq     | auto                     | 0       |
+|   icmp_ln130_8_fu_2295_p2                             |     |        | icmp_ln130_8       | setlt     | auto                     | 0       |
+|   select_ln130_17_fu_2300_p3                          |     |        | select_ln130_17    | select    | auto_sel                 | 0       |
+|   ashr_ln130_1_fu_2310_p2                             |     |        | ashr_ln130_1       | ashr      | auto_pipe                | 0       |
+|   select_ln130_6_fu_2319_p3                           |     |        | select_ln130_6     | select    | auto_sel                 | 0       |
+|   icmp_ln130_9_fu_2468_p2                             |     |        | icmp_ln130_9       | setlt     | auto                     | 0       |
+|   shl_ln130_1_fu_2476_p2                              |     |        | shl_ln130_1        | shl       | auto_pipe                | 0       |
+|   ib_fu_2523_p8                                       |     |        | select_ln130_7     | select    | auto_sel                 | 0       |
+|   xor_ln130_2_fu_2489_p2                              |     |        | xor_ln130_2        | xor       | auto                     | 0       |
+|   and_ln130_2_fu_2494_p2                              |     |        | and_ln130_2        | and       | auto                     | 0       |
+|   or_ln130_1_fu_2499_p2                               |     |        | or_ln130_1         | or        | auto                     | 0       |
+|   xor_ln130_3_fu_2503_p2                              |     |        | xor_ln130_3        | xor       | auto                     | 0       |
+|   and_ln130_3_fu_2509_p2                              |     |        | and_ln130_3        | and       | auto                     | 0       |
+|   sparsemux_9_3_25_1_1_U212                           |     |        | ib                 | sparsemux | onehotencoding_realdef   | 0       |
+|   fpext_32ns_64_2_no_dsp_1_U202                       |     |        | pf_2               | fpext     | auto                     | 1       |
+|   sub_ln130_6_fu_1967_p2                              |     |        | sub_ln130_6        | sub       | fabric                   | 0       |
+|   select_ln130_8_fu_1973_p3                           |     |        | select_ln130_8     | select    | auto_sel                 | 0       |
+|   icmp_ln130_10_fu_1980_p2                            |     |        | icmp_ln130_10      | seteq     | auto                     | 0       |
+|   sub_ln130_7_fu_1985_p2                              |     |        | sub_ln130_7        | sub       | fabric                   | 0       |
+|   icmp_ln130_11_fu_1995_p2                            |     |        | icmp_ln130_11      | setgt     | auto                     | 0       |
+|   add_ln130_2_fu_2001_p2                              |     |        | add_ln130_2        | add       | fabric                   | 0       |
+|   sub_ln130_8_fu_2007_p2                              |     |        | sub_ln130_8        | sub       | fabric                   | 0       |
+|   select_ln130_9_fu_2013_p3                           |     |        | select_ln130_9     | select    | auto_sel                 | 0       |
+|   icmp_ln130_12_fu_2021_p2                            |     |        | icmp_ln130_12      | seteq     | auto                     | 0       |
+|   icmp_ln130_13_fu_2327_p2                            |     |        | icmp_ln130_13      | setlt     | auto                     | 0       |
+|   select_ln130_18_fu_2332_p3                          |     |        | select_ln130_18    | select    | auto_sel                 | 0       |
+|   ashr_ln130_2_fu_2342_p2                             |     |        | ashr_ln130_2       | ashr      | auto_pipe                | 0       |
+|   select_ln130_10_fu_2351_p3                          |     |        | select_ln130_10    | select    | auto_sel                 | 0       |
+|   icmp_ln130_14_fu_2545_p2                            |     |        | icmp_ln130_14      | setlt     | auto                     | 0       |
+|   shl_ln130_2_fu_2553_p2                              |     |        | shl_ln130_2        | shl       | auto_pipe                | 0       |
+|   ic_fu_2600_p8                                       |     |        | select_ln130_11    | select    | auto_sel                 | 0       |
+|   xor_ln130_4_fu_2566_p2                              |     |        | xor_ln130_4        | xor       | auto                     | 0       |
+|   and_ln130_4_fu_2571_p2                              |     |        | and_ln130_4        | and       | auto                     | 0       |
+|   or_ln130_2_fu_2576_p2                               |     |        | or_ln130_2         | or        | auto                     | 0       |
+|   xor_ln130_5_fu_2580_p2                              |     |        | xor_ln130_5        | xor       | auto                     | 0       |
+|   and_ln130_5_fu_2586_p2                              |     |        | and_ln130_5        | and       | auto                     | 0       |
+|   sparsemux_9_3_25_1_1_U213                           |     |        | ic                 | sparsemux | onehotencoding_realdef   | 0       |
+|   fpext_32ns_64_2_no_dsp_1_U200                       |     |        | pf_3               | fpext     | auto                     | 1       |
+|   sub_ln130_9_fu_1479_p2                              |     |        | sub_ln130_9        | sub       | fabric                   | 0       |
+|   select_ln130_12_fu_1485_p3                          |     |        | select_ln130_12    | select    | auto_sel                 | 0       |
+|   icmp_ln130_15_fu_1492_p2                            |     |        | icmp_ln130_15      | seteq     | auto                     | 0       |
+|   sub_ln130_10_fu_1497_p2                             |     |        | sub_ln130_10       | sub       | fabric                   | 0       |
+|   icmp_ln130_16_fu_1507_p2                            |     |        | icmp_ln130_16      | setgt     | auto                     | 0       |
+|   add_ln130_3_fu_1513_p2                              |     |        | add_ln130_3        | add       | fabric                   | 0       |
+|   sub_ln130_11_fu_1519_p2                             |     |        | sub_ln130_11       | sub       | fabric                   | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | select_ln130_13    | select    | auto_sel                 | 0       |
+|   icmp_ln130_17_fu_1533_p2                            |     |        | icmp_ln130_17      | seteq     | auto                     | 0       |
+|   icmp_ln130_18_fu_1705_p2                            |     |        | icmp_ln130_18      | setlt     | auto                     | 0       |
+|   select_ln130_19_fu_1710_p3                          |     |        | select_ln130_19    | select    | auto_sel                 | 0       |
+|   ashr_ln130_3_fu_1720_p2                             |     |        | ashr_ln130_3       | ashr      | auto_pipe                | 0       |
+|   select_ln130_14_fu_1729_p3                          |     |        | select_ln130_14    | select    | auto_sel                 | 0       |
+|   icmp_ln130_19_fu_2031_p2                            |     |        | icmp_ln130_19      | setlt     | auto                     | 0       |
+|   shl_ln130_3_fu_2039_p2                              |     |        | shl_ln130_3        | shl       | auto_pipe                | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U205                    |     |        | select_ln130_15    | select    | auto_sel                 | 0       |
+|   xor_ln130_6_fu_2052_p2                              |     |        | xor_ln130_6        | xor       | auto                     | 0       |
+|   and_ln130_6_fu_2057_p2                              |     |        | and_ln130_6        | and       | auto                     | 0       |
+|   or_ln130_3_fu_2062_p2                               |     |        | or_ln130_3         | or        | auto                     | 0       |
+|   xor_ln130_7_fu_2066_p2                              |     |        | xor_ln130_7        | xor       | auto                     | 0       |
+|   and_ln130_7_fu_2072_p2                              |     |        | and_ln130_7        | and       | auto                     | 0       |
+|   sparsemux_9_3_18_1_1_U209                           |     |        | c                  | sparsemux | onehotencoding_realdef   | 0       |
+|   fpext_32ns_64_2_no_dsp_1_U201                       |     |        | pf_4               | fpext     | auto                     | 1       |
+|   sub_ln131_fu_1557_p2                                |     |        | sub_ln131          | sub       | fabric                   | 0       |
+|   select_ln131_fu_1563_p3                             |     |        | select_ln131       | select    | auto_sel                 | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | icmp_ln131         | seteq     | auto                     | 0       |
+|   sub_ln131_1_fu_1575_p2                              |     |        | sub_ln131_1        | sub       | fabric                   | 0       |
+|   icmp_ln131_1_fu_1585_p2                             |     |        | icmp_ln131_1       | setgt     | auto                     | 0       |
+|   add_ln131_fu_1591_p2                                |     |        | add_ln131          | add       | fabric                   | 0       |
+|   sub_ln131_2_fu_1597_p2                              |     |        | sub_ln131_2        | sub       | fabric                   | 0       |
+|   select_ln131_1_fu_1603_p3                           |     |        | select_ln131_1     | select    | auto_sel                 | 0       |
+|   icmp_ln131_2_fu_1611_p2                             |     |        | icmp_ln131_2       | seteq     | auto                     | 0       |
+|   icmp_ln131_3_fu_1737_p2                             |     |        | icmp_ln131_3       | setlt     | auto                     | 0       |
+|   select_ln131_8_fu_1742_p3                           |     |        | select_ln131_8     | select    | auto_sel                 | 0       |
+|   ashr_ln131_fu_1752_p2                               |     |        | ashr_ln131         | ashr      | auto_pipe                | 0       |
+|   select_ln131_2_fu_1761_p3                           |     |        | select_ln131_2     | select    | auto_sel                 | 0       |
+|   icmp_ln131_4_fu_2108_p2                             |     |        | icmp_ln131_4       | setlt     | auto                     | 0       |
+|   shl_ln131_fu_2116_p2                                |     |        | shl_ln131          | shl       | auto_pipe                | 0       |
+|   s_fu_2163_p8                                        |     |        | select_ln131_3     | select    | auto_sel                 | 0       |
+|   xor_ln131_fu_2129_p2                                |     |        | xor_ln131          | xor       | auto                     | 0       |
+|   and_ln131_fu_2134_p2                                |     |        | and_ln131          | and       | auto                     | 0       |
+|   or_ln131_fu_2139_p2                                 |     |        | or_ln131           | or        | auto                     | 0       |
+|   xor_ln131_1_fu_2143_p2                              |     |        | xor_ln131_1        | xor       | auto                     | 0       |
+|   and_ln131_1_fu_2149_p2                              |     |        | and_ln131_1        | and       | auto                     | 0       |
+|   sparsemux_9_3_18_1_1_U210                           |     |        | s                  | sparsemux | onehotencoding_realdef   | 0       |
+|   fpext_32ns_64_2_no_dsp_1_U203                       |     |        | pf_5               | fpext     | auto                     | 1       |
+|   sub_ln131_3_fu_2199_p2                              |     |        | sub_ln131_3        | sub       | fabric                   | 0       |
+|   select_ln131_4_fu_2205_p3                           |     |        | select_ln131_4     | select    | auto_sel                 | 0       |
+|   icmp_ln131_5_fu_2212_p2                             |     |        | icmp_ln131_5       | seteq     | auto                     | 0       |
+|   sub_ln131_4_fu_2217_p2                              |     |        | sub_ln131_4        | sub       | fabric                   | 0       |
+|   icmp_ln131_6_fu_2227_p2                             |     |        | icmp_ln131_6       | setgt     | auto                     | 0       |
+|   add_ln131_1_fu_2233_p2                              |     |        | add_ln131_1        | add       | fabric                   | 0       |
+|   sub_ln131_5_fu_2239_p2                              |     |        | sub_ln131_5        | sub       | fabric                   | 0       |
+|   select_ln131_5_fu_2245_p3                           |     |        | select_ln131_5     | select    | auto_sel                 | 0       |
+|   icmp_ln131_7_fu_2253_p2                             |     |        | icmp_ln131_7       | seteq     | auto                     | 0       |
+|   icmp_ln131_8_fu_2359_p2                             |     |        | icmp_ln131_8       | setlt     | auto                     | 0       |
+|   select_ln131_9_fu_2364_p3                           |     |        | select_ln131_9     | select    | auto_sel                 | 0       |
+|   ashr_ln131_1_fu_2374_p2                             |     |        | ashr_ln131_1       | ashr      | auto_pipe                | 0       |
+|   select_ln131_6_fu_2383_p3                           |     |        | select_ln131_6     | select    | auto_sel                 | 0       |
+|   icmp_ln131_9_fu_2622_p2                             |     |        | icmp_ln131_9       | setlt     | auto                     | 0       |
+|   shl_ln131_1_fu_2630_p2                              |     |        | shl_ln131_1        | shl       | auto_pipe                | 0       |
+|   vdc_fu_2677_p8                                      |     |        | select_ln131_7     | select    | auto_sel                 | 0       |
+|   xor_ln131_2_fu_2643_p2                              |     |        | xor_ln131_2        | xor       | auto                     | 0       |
+|   and_ln131_2_fu_2648_p2                              |     |        | and_ln131_2        | and       | auto                     | 0       |
+|   or_ln131_1_fu_2653_p2                               |     |        | or_ln131_1         | or        | auto                     | 0       |
+|   xor_ln131_3_fu_2657_p2                              |     |        | xor_ln131_3        | xor       | auto                     | 0       |
+|   and_ln131_3_fu_2663_p2                              |     |        | and_ln131_3        | and       | auto                     | 0       |
+|   sparsemux_9_3_25_1_1_U214                           |     |        | vdc                | sparsemux | onehotencoding_realdef   | 0       |
+|   ndec_1_fu_2730_p2                                   |     |        | ndec_1             | add       | fabric                   | 0       |
+|   icmp_ln136_1_fu_2745_p2                             |     |        | icmp_ln136_1       | setlt     | auto                     | 0       |
+|   and_ln136_fu_2751_p2                                |     |        | and_ln136          | and       | auto                     | 0       |
+|   add_ln137_fu_2772_p2                                |     |        | add_ln137          | add       | fabric                   | 0       |
+|   period_1_fu_2812_p2                                 |     |        | period_1           | add       | fabric                   | 0       |
+|   kper_1_fu_2960_p2                                   |     |        | kper_1             | add       | fabric                   | 0       |
+|   icmp_ln144_fu_2966_p2                               |     |        | icmp_ln144         | seteq     | auto                     | 0       |
+|   kper_2_fu_2971_p3                                   |     |        | kper_2             | select    | auto_sel                 | 0       |
+|   icmp_ln147_fu_2847_p2                               |     |        | icmp_ln147         | setlt     | auto                     | 0       |
+|   sparsemux_9_2_4_1_1_U215                            |     |        | tmp_21             | sparsemux | compactencoding_dontcare | 0       |
+|   st_fu_2872_p3                                       |     |        | st                 | select    | auto_sel                 | 0       |
+|   segc_1_fu_2880_p2                                   |     |        | segc_1             | add       | fabric                   | 0       |
+|   icmp_ln148_fu_2886_p2                               |     |        | icmp_ln148         | seteq     | auto                     | 0       |
+|   add_ln148_fu_2891_p2                                |     |        | add_ln148          | add       | fabric                   | 0       |
+|   segc_3_fu_2897_p3                                   |     |        | segc_3             | select    | auto_sel                 | 0       |
+|   segi_1_fu_2905_p3                                   |     |        | segi_1             | select    | auto_sel                 | 0       |
+|   segc_2_fu_2913_p3                                   |     |        | segc_2             | select    | auto_sel                 | 0       |
+|   segi_2_fu_2920_p3                                   |     |        | segi_2             | select    | auto_sel                 | 0       |
+|   st_2_fu_2927_p3                                     |     |        | st_2               | select    | auto_sel                 | 0       |
+|   icmp_ln159_fu_2988_p2                               |     |        | icmp_ln159         | seteq     | auto                     | 0       |
+|   add_ln159_fu_2994_p2                                |     |        | add_ln159          | add       | fabric                   | 0       |
+|   sparsemux_7_2_32_1_1_x_U216                         |     |        | a_assign           | sparsemux | onehotencoding_realdef   | 0       |
+|   icmp_ln19_fu_3130_p2                                |     |        | icmp_ln19          | setne     | auto                     | 0       |
+|   icmp_ln19_1_fu_3136_p2                              |     |        | icmp_ln19_1        | seteq     | auto                     | 0       |
+|   or_ln19_fu_3142_p2                                  |     |        | or_ln19            | or        | auto                     | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | tmp_27             | fcmp      | auto                     | 1       |
+|   and_ln19_fu_3148_p2                                 |     |        | and_ln19           | and       | auto                     | 0       |
+|   xor_ln19_fu_3162_p2                                 |     |        | xor_ln19           | xor       | auto                     | 0       |
+|   a_fu_3184_p3                                        |     |        | a                  | select    | auto_sel                 | 0       |
+|   icmp_ln159_1_fu_3225_p2                             |     |        | icmp_ln159_1       | setne     | auto                     | 0       |
+|   icmp_ln159_2_fu_3231_p2                             |     |        | icmp_ln159_2       | seteq     | auto                     | 0       |
+|   or_ln159_fu_3237_p2                                 |     |        | or_ln159           | or        | auto                     | 0       |
+|   icmp_ln159_3_fu_3243_p2                             |     |        | icmp_ln159_3       | setne     | auto                     | 0       |
+|   icmp_ln159_4_fu_3249_p2                             |     |        | icmp_ln159_4       | seteq     | auto                     | 0       |
+|   or_ln159_1_fu_3255_p2                               |     |        | or_ln159_1         | or        | auto                     | 0       |
+|   and_ln159_fu_3261_p2                                |     |        | and_ln159          | and       | auto                     | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | tmp_30             | fcmp      | auto                     | 1       |
+|   and_ln159_1_fu_3267_p2                              |     |        | and_ln159_1        | and       | auto                     | 0       |
+|   ipk_3_fu_3272_p3                                    |     |        | ipk_3              | select    | auto_sel                 | 0       |
+|   xor_ln156_fu_3032_p2                                |     |        | xor_ln156          | xor       | auto                     | 0       |
+|   icmp_ln156_fu_3300_p2                               |     |        | icmp_ln156         | setne     | auto                     | 0       |
+|   icmp_ln156_1_fu_3306_p2                             |     |        | icmp_ln156_1       | seteq     | auto                     | 0       |
+|   or_ln156_fu_3312_p2                                 |     |        | or_ln156           | or        | auto                     | 0       |
+|   icmp_ln156_2_fu_3065_p2                             |     |        | icmp_ln156_2       | setne     | auto                     | 0       |
+|   icmp_ln156_3_fu_3071_p2                             |     |        | icmp_ln156_3       | seteq     | auto                     | 0       |
+|   or_ln156_1_fu_3318_p2                               |     |        | or_ln156_1         | or        | auto                     | 0       |
+|   and_ln156_fu_3322_p2                                |     |        | and_ln156          | and       | auto                     | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U204                    |     |        | tmp_22             | fcmp      | auto                     | 1       |
+|   and_ln156_1_fu_3328_p2                              |     |        | and_ln156_1        | and       | auto                     | 0       |
+|   icmp_ln157_fu_3368_p2                               |     |        | icmp_ln157         | setne     | auto                     | 0       |
+|   icmp_ln157_1_fu_3374_p2                             |     |        | icmp_ln157_1       | seteq     | auto                     | 0       |
+|   or_ln157_fu_3380_p2                                 |     |        | or_ln157           | or        | auto                     | 0       |
+|   icmp_ln157_2_fu_3386_p2                             |     |        | icmp_ln157_2       | setne     | auto                     | 0       |
+|   icmp_ln157_3_fu_3392_p2                             |     |        | icmp_ln157_3       | seteq     | auto                     | 0       |
+|   or_ln157_1_fu_3398_p2                               |     |        | or_ln157_1         | or        | auto                     | 0       |
+|   and_ln157_fu_3404_p2                                |     |        | and_ln157          | and       | auto                     | 0       |
+|   fcmp_32ns_32ns_1_2_no_dsp_1_U205                    |     |        | tmp_25             | fcmp      | auto                     | 1       |
+|   and_ln157_1_fu_3410_p2                              |     |        | and_ln157_1        | and       | auto                     | 0       |
+|   pk_3_fu_3415_p3                                     |     |        | pk_3               | select    | auto_sel                 | 0       |
+|   vmx_2_fu_3420_p3                                    |     |        | vmx_2              | select    | auto_sel                 | 0       |
+|   icmp_ln123_1_fu_1369_p2                             |     |        | icmp_ln123_1       | setgt     | auto                     | 0       |
+|   select_ln161_fu_1378_p3                             |     |        | select_ln161       | select    | auto_sel                 | 0       |
+|   add_ln102_2_fu_1074_p2                              |     |        | add_ln102_2        | add       | fabric                   | 0       |
+|   icmp_ln91_fu_3443_p2                                |     |        | icmp_ln91          | setlt     | auto                     | 0       |
+|   add_ln91_fu_3448_p2                                 |     |        | add_ln91           | add       | fabric                   | 0       |
+|   add_ln99_1_fu_3478_p2                               |     |        | add_ln99_1         | add       | fabric                   | 0       |
+|   add_ln99_fu_3488_p2                                 |     |        | add_ln99           | add       | fabric                   | 0       |
+|   add_ln102_fu_3545_p2                                |     |        | add_ln102          | add       | fabric                   | 0       |
+|   add_ln102_1_fu_3562_p2                              |     |        | add_ln102_1        | add       | fabric                   | 0       |
+|  + toAbc_float_s (grp_toAbc_float_s_fu_802)           | 7   |        |                    |           |                          |         |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U3                   | 3   |        | mul7_i             | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U3                   | 3   |        | mul8_i             | fmul      | maxdsp                   | 3       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U2                  | 2   |        | ca                 | fsub      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U3                   | 3   |        | mul10_i            | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U3                   | 3   |        | mul11_i            | fmul      | maxdsp                   | 3       |
+|    faddfsub_32ns_32ns_32_7_full_dsp_1_U1              | 2   |        | add12_i            | fsub      | fulldsp                  | 6       |
+|    faddfsub_32ns_32ns_32_7_full_dsp_1_U1              | 2   |        | ca_1               | fsub      | fulldsp                  | 6       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U2                  | 2   |        | sub_i              | fsub      | fulldsp                  | 6       |
+|    icmp_ln56_fu_221_p2                                |     |        | icmp_ln56          | seteq     | auto                     | 0       |
+|    add_ln56_fu_227_p2                                 |     |        | add_ln56           | add       | fabric                   | 0       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U3                   | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U3                   | 3   |        | mul1               | fmul      | maxdsp                   | 3       |
+|    faddfsub_32ns_32ns_32_7_full_dsp_1_U1              | 2   |        | sub                | fsub      | fulldsp                  | 6       |
+|  + step_float_s                                       | 49  |        |                    |           |                          |         |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | half               | fmul      | maxdsp                   | 3       |
+|    icmp_ln179_fu_766_p2                               |     |        | icmp_ln179         | seteq     | auto                     | 0       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | y_id               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul1               | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | y_iq               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul_i              | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul1_i             | fmul      | maxdsp                   | 3       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U157                | 2   |        | c2                 | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul3_i             | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul5_i             | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | s2                 | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul6_i             | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul7_i             | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | add8_i             | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul9_i             | fmul      | maxdsp                   | 3       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U157                | 2   |        | n                  | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | y_c                | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | y_s                | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul2               | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | add3               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul3               | fmul      | maxdsp                   | 3       |
+|    faddfsub_32ns_32ns_32_7_full_dsp_1_U166            | 2   |        | add4               | fadd      | fulldsp                  | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | add5               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul4               | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | add6               | fadd      | fulldsp                  | 6       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | add7               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul5               | fmul      | maxdsp                   | 3       |
+|    fdiv_32ns_32ns_32_16_no_dsp_1_U159                 |     |        | div                | fdiv      | fabric                   | 15      |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U157                | 2   |        | x_vdc_write_assign | fadd      | fulldsp                  | 6       |
+|    icmp_ln197_fu_1005_p2                              |     |        | icmp_ln197         | setgt     | auto                     | 0       |
+|    icmp_ln198_fu_1011_p2                              |     |        | icmp_ln198         | seteq     | auto                     | 0       |
+|    grp_fu_815_p0                                      |     |        | add_ln199          | add       | fabric                   | 0       |
+|    srem_32ns_3ns_3_36_seq_1_U160                      |     |        | o1                 | srem      | auto_seq                 | 35      |
+|    grp_fu_827_p0                                      |     |        | add_ln199_1        | add       | fabric                   | 0       |
+|    srem_32ns_3ns_3_36_seq_1_U161                      |     |        | o2                 | srem      | auto_seq                 | 35      |
+|    sparsemux_7_2_32_1_1_x_U162                        |     |        | tmp_26             | sparsemux | onehotencoding_realdef   | 0       |
+|    sparsemux_7_2_32_1_1_x_U163                        |     |        | tmp_27             | sparsemux | onehotencoding_realdef   | 0       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U157                | 2   |        | sub1               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | d                  | fmul      | maxdsp                   | 3       |
+|    xor_ln201_fu_893_p2                                |     |        | xor_ln201          | xor       | auto                     | 0       |
+|    icmp_ln201_fu_903_p2                               |     |        | icmp_ln201         | seteq     | auto                     | 0       |
+|    empty_fu_949_p3                                    |     |        | empty              | select    | auto_sel                 | 0       |
+|    icmp_ln201_1_fu_909_p2                             |     |        | icmp_ln201_1       | seteq     | auto                     | 0       |
+|    empty_77_fu_956_p3                                 |     |        | empty_77           | select    | auto_sel                 | 0       |
+|    icmp_ln201_2_fu_915_p2                             |     |        | icmp_ln201_2       | seteq     | auto                     | 0       |
+|    empty_78_fu_963_p3                                 |     |        | empty_78           | select    | auto_sel                 | 0       |
+|    icmp_ln201_3_fu_921_p2                             |     |        | icmp_ln201_3       | seteq     | auto                     | 0       |
+|    empty_79_fu_970_p3                                 |     |        | empty_79           | select    | auto_sel                 | 0       |
+|    icmp_ln201_4_fu_927_p2                             |     |        | icmp_ln201_4       | seteq     | auto                     | 0       |
+|    empty_80_fu_977_p3                                 |     |        | empty_80           | select    | auto_sel                 | 0       |
+|    icmp_ln201_5_fu_933_p2                             |     |        | icmp_ln201_5       | seteq     | auto                     | 0       |
+|    empty_81_fu_985_p3                                 |     |        | empty_81           | select    | auto_sel                 | 0       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul8               | fmul      | maxdsp                   | 3       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U157                | 2   |        | sub2               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul9               | fmul      | maxdsp                   | 3       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U157                | 2   |        | sub3               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | al                 | fmul      | maxdsp                   | 3       |
+|    fsub_32ns_32ns_32_7_full_dsp_1_U157                | 2   |        | sub4               | fadd      | fulldsp                  | 6       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | be                 | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul6               | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul7               | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | add                | fadd      | fulldsp                  | 6       |
+|    xor_ln205_fu_1049_p2                               |     |        | xor_ln205          | xor       | auto                     | 0       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul10              | fmul      | maxdsp                   | 3       |
+|    fmul_32ns_32ns_32_4_max_dsp_1_U158                 | 3   |        | mul11              | fmul      | maxdsp                   | 3       |
+|    fadd_32ns_32ns_32_7_full_dsp_1_U156                | 2   |        | add8               | fadd      | fulldsp                  | 6       |
+|    xor_ln197_fu_1017_p2                               |     |        | xor_ln197          | xor       | auto                     | 0       |
+|    and_ln198_fu_1023_p2                               |     |        | and_ln198          | and       | auto                     | 0       |
+|    sparsemux_7_2_32_1_1_U165                          |     |        | x_iq_write_assign  | sparsemux | onehotencoding_realdef   | 0       |
+|    sparsemux_7_2_32_1_1_U164                          |     |        | x_id_write_assign  | sparsemux | onehotencoding_realdef   | 0       |
+|   + toAbc_float_s (grp_toAbc_float_s_fu_499)          | 7   |        |                    |           |                          |         |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U3                  | 3   |        | mul7_i             | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U3                  | 3   |        | mul8_i             | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U2                 | 2   |        | ca                 | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U3                  | 3   |        | mul10_i            | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U3                  | 3   |        | mul11_i            | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U1             | 2   |        | add12_i            | fsub      | fulldsp                  | 6       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U1             | 2   |        | ca_1               | fsub      | fulldsp                  | 6       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U2                 | 2   |        | sub_i              | fsub      | fulldsp                  | 6       |
+|     icmp_ln56_fu_221_p2                               |     |        | icmp_ln56          | seteq     | auto                     | 0       |
+|     add_ln56_fu_227_p2                                |     |        | add_ln56           | add       | fabric                   | 0       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U3                  | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U3                  | 3   |        | mul1               | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U1             | 2   |        | sub                | fsub      | fulldsp                  | 6       |
+|   + resolve_float_s                                   | 16  |        |                    |           |                          |         |
+|     xor_ln105_fu_975_p2                               |     |        | xor_ln105          | xor       | auto                     | 0       |
+|     icmp_ln103_fu_1000_p2                             |     |        | icmp_ln103         | seteq     | auto                     | 0       |
+|     add_ln103_fu_1006_p2                              |     |        | add_ln103          | add       | fabric                   | 0       |
+|     sparsemux_7_2_2_1_1_U65                           |     |        | tmp                | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U66                        |     |        | tmp_s              | sparsemux | onehotencoding_realdef   | 0       |
+|     icmp_ln106_fu_1090_p2                             |     |        | icmp_ln106         | setne     | auto                     | 0       |
+|     icmp_ln106_1_fu_1096_p2                           |     |        | icmp_ln106_1       | seteq     | auto                     | 0       |
+|     or_ln106_fu_1102_p2                               |     |        | or_ln106           | or        | auto                     | 0       |
+|     and_ln106_fu_1108_p2                              |     |        | and_ln106          | and       | auto                     | 0       |
+|     select_ln106_fu_1114_p3                           |     |        | select_ln106       | select    | auto_sel                 | 0       |
+|     icmp_ln105_fu_1140_p2                             |     |        | icmp_ln105         | setne     | auto                     | 0       |
+|     icmp_ln105_1_fu_1146_p2                           |     |        | icmp_ln105_1       | seteq     | auto                     | 0       |
+|     or_ln105_fu_1152_p2                               |     |        | or_ln105           | or        | auto                     | 0       |
+|     and_ln105_fu_1158_p2                              |     |        | and_ln105          | and       | auto                     | 0       |
+|     select_ln105_fu_1164_p3                           |     |        | select_ln105       | select    | auto_sel                 | 0       |
+|     icmp_ln107_fu_1191_p2                             |     |        | icmp_ln107         | setne     | auto                     | 0       |
+|     icmp_ln107_1_fu_1197_p2                           |     |        | icmp_ln107_1       | seteq     | auto                     | 0       |
+|     or_ln107_fu_1203_p2                               |     |        | or_ln107           | or        | auto                     | 0       |
+|     and_ln107_fu_1209_p2                              |     |        | and_ln107          | and       | auto                     | 0       |
+|     and_ln108_fu_1215_p2                              |     |        | and_ln108          | and       | auto                     | 0       |
+|     xor_ln131_fu_1231_p2                              |     |        | xor_ln131          | xor       | auto                     | 0       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U58                | 2   |        | sub_i              | fadd      | fulldsp                  | 6       |
+|     icmp_ln138_4_fu_1261_p2                           |     |        | icmp_ln138_4       | seteq     | auto                     | 0       |
+|     icmp_ln121_3_fu_1274_p2                           |     |        | icmp_ln121_3       | seteq     | auto                     | 0       |
+|     icmp_ln122_fu_1063_p2                             |     |        | icmp_ln122         | seteq     | auto                     | 0       |
+|     xor_ln116_fu_1312_p2                              |     |        | xor_ln116          | xor       | auto                     | 0       |
+|     or_ln116_fu_1322_p2                               |     |        | or_ln116           | or        | auto                     | 0       |
+|     k_10_fu_1328_p3                                   |     |        | k_10               | select    | auto_sel                 | 0       |
+|     xor_ln120_fu_1370_p2                              |     |        | xor_ln120          | xor       | auto                     | 0       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U58                | 2   |        | sub6               | fadd      | fulldsp                  | 6       |
+|     icmp_ln121_fu_1408_p2                             |     |        | icmp_ln121         | setne     | auto                     | 0       |
+|     icmp_ln121_1_fu_1414_p2                           |     |        | icmp_ln121_1       | seteq     | auto                     | 0       |
+|     or_ln121_fu_1420_p2                               |     |        | or_ln121           | or        | auto                     | 0       |
+|     icmp_ln121_2_fu_1353_p2                           |     |        | icmp_ln121_2       | setne     | auto                     | 0       |
+|     or_ln121_1_fu_1426_p2                             |     |        | or_ln121_1         | or        | auto                     | 0       |
+|     and_ln121_fu_1430_p2                              |     |        | and_ln121          | and       | auto                     | 0       |
+|     and_ln121_1_fu_1436_p2                            |     |        | and_ln121_1        | and       | auto                     | 0       |
+|     icmp_ln122_1_fu_1451_p2                           |     |        | icmp_ln122_1       | setne     | auto                     | 0       |
+|     or_ln122_fu_1457_p2                               |     |        | or_ln122           | or        | auto                     | 0       |
+|     and_ln122_fu_1461_p2                              |     |        | and_ln122          | and       | auto                     | 0       |
+|     and_ln122_1_fu_1466_p2                            |     |        | and_ln122_1        | and       | auto                     | 0       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U58                | 2   |        | sub_i1             | fadd      | fulldsp                  | 6       |
+|     icmp_ln127_fu_1522_p2                             |     |        | icmp_ln127         | seteq     | auto                     | 0       |
+|     add_ln127_fu_1528_p2                              |     |        | add_ln127          | add       | fabric                   | 0       |
+|     empty_fu_1542_p2                                  |     |        | empty              | seteq     | auto                     | 0       |
+|     xor_ln130_fu_1548_p2                              |     |        | xor_ln130          | xor       | auto                     | 0       |
+|     k_assign_1_fu_1554_p3                             |     |        | k_assign_1         | select    | auto_sel                 | 0       |
+|     icmp_ln26_fu_1562_p2                              |     |        | icmp_ln26          | seteq     | auto                     | 0       |
+|     select_ln26_fu_1568_p3                            |     |        | select_ln26        | select    | auto_sel                 | 0       |
+|     icmp_ln26_1_fu_1575_p2                            |     |        | icmp_ln26_1        | seteq     | auto                     | 0       |
+|     s5a_fu_1581_p3                                    |     |        | s5a                | select    | auto_sel                 | 0       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U58                | 2   |        | sub8               | fadd      | fulldsp                  | 6       |
+|     icmp_ln133_fu_1589_p2                             |     |        | icmp_ln133         | seteq     | auto                     | 0       |
+|     icmp_ln145_fu_1666_p2                             |     |        | icmp_ln145         | seteq     | auto                     | 0       |
+|     icmp_ln145_1_fu_1672_p2                           |     |        | icmp_ln145_1       | seteq     | auto                     | 0       |
+|     select_ln145_fu_1684_p3                           |     |        | select_ln145       | select    | auto_sel                 | 0       |
+|     sparsemux_7_2_32_1_1_x_U63                        |     |        | tmp_36             | sparsemux | onehotencoding_realdef   | 0       |
+|     icmp_ln145_2_fu_1729_p2                           |     |        | icmp_ln145_2       | setne     | auto                     | 0       |
+|     icmp_ln145_3_fu_1735_p2                           |     |        | icmp_ln145_3       | seteq     | auto                     | 0       |
+|     or_ln145_fu_1741_p2                               |     |        | or_ln145           | or        | auto                     | 0       |
+|     icmp_ln145_4_fu_1747_p2                           |     |        | icmp_ln145_4       | setne     | auto                     | 0       |
+|     icmp_ln145_5_fu_1753_p2                           |     |        | icmp_ln145_5       | seteq     | auto                     | 0       |
+|     or_ln145_1_fu_1789_p2                             |     |        | or_ln145_1         | or        | auto                     | 0       |
+|     and_ln145_fu_1793_p2                              |     |        | and_ln145          | and       | auto                     | 0       |
+|     and_ln145_1_fu_1798_p2                            |     |        | and_ln145_1        | and       | auto                     | 0       |
+|     kmax_2_fu_1808_p3                                 |     |        | kmax_2             | select    | auto_sel                 | 0       |
+|     sparsemux_7_2_32_1_1_x_U64                        |     |        | tmp_37             | sparsemux | onehotencoding_realdef   | 0       |
+|     icmp_ln145_6_fu_1777_p2                           |     |        | icmp_ln145_6       | setne     | auto                     | 0       |
+|     icmp_ln145_7_fu_1783_p2                           |     |        | icmp_ln145_7       | seteq     | auto                     | 0       |
+|     or_ln145_2_fu_1816_p2                             |     |        | or_ln145_2         | or        | auto                     | 0       |
+|     and_ln145_2_fu_1820_p2                            |     |        | and_ln145_2        | and       | auto                     | 0       |
+|     and_ln145_3_fu_1825_p2                            |     |        | and_ln145_3        | and       | auto                     | 0       |
+|     kmin_2_fu_1831_p3                                 |     |        | kmin_2             | select    | auto_sel                 | 0       |
+|     add_ln145_fu_1678_p2                              |     |        | add_ln145          | add       | fabric                   | 0       |
+|     sparsemux_7_2_32_1_1_x_U63                        |     |        | tmp_34             | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U64                        |     |        | tmp_35             | sparsemux | onehotencoding_realdef   | 0       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U58                | 2   |        | sub7               | fadd      | fulldsp                  | 6       |
+|     icmp_ln146_fu_1857_p2                             |     |        | icmp_ln146         | setne     | auto                     | 0       |
+|     icmp_ln146_1_fu_1863_p2                           |     |        | icmp_ln146_1       | seteq     | auto                     | 0       |
+|     or_ln146_fu_1869_p2                               |     |        | or_ln146           | or        | auto                     | 0       |
+|     grp_fu_857_p2                                     |     |        | icmp_ln146_2       | setne     | auto                     | 0       |
+|     or_ln146_1_fu_1873_p2                             |     |        | or_ln146_1         | or        | auto                     | 0       |
+|     and_ln146_fu_1877_p2                              |     |        | and_ln146          | and       | auto                     | 0       |
+|     and_ln146_1_fu_1883_p2                            |     |        | and_ln146_1        | and       | auto                     | 0       |
+|     icmp_ln150_fu_1899_p2                             |     |        | icmp_ln150         | seteq     | auto                     | 0       |
+|     add_ln150_fu_1905_p2                              |     |        | add_ln150          | add       | fabric                   | 0       |
+|     sparsemux_7_2_32_1_1_x_U69                        |     |        | tmp_39             | sparsemux | onehotencoding_realdef   | 0       |
+|     select_ln134_fu_1594_p3                           |     |        | select_ln134       | select    | auto_sel                 | 0       |
+|     j_fu_1601_p3                                      |     |        | j                  | select    | auto_sel                 | 0       |
+|     sparsemux_7_2_32_1_1_x_U67                        |     |        | tmp_31             | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U68                        |     |        | tmp_32             | sparsemux | onehotencoding_realdef   | 0       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U58                | 2   |        | vn                 | fadd      | fulldsp                  | 6       |
+|     icmp_ln136_fu_1939_p2                             |     |        | icmp_ln136         | seteq     | auto                     | 0       |
+|     add_ln136_fu_1945_p2                              |     |        | add_ln136          | add       | fabric                   | 0       |
+|     sparsemux_7_2_1_1_1_U70                           |     |        | tmp_33             | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U71                        |     |        | tmp_38             | sparsemux | onehotencoding_realdef   | 0       |
+|     icmp_ln138_1_fu_2009_p2                           |     |        | icmp_ln138_1       | setne     | auto                     | 0       |
+|     icmp_ln138_2_fu_2015_p2                           |     |        | icmp_ln138_2       | seteq     | auto                     | 0       |
+|     or_ln138_fu_2021_p2                               |     |        | or_ln138           | or        | auto                     | 0       |
+|     grp_fu_857_p2                                     |     |        | icmp_ln138_3       | setne     | auto                     | 0       |
+|     or_ln138_1_fu_2027_p2                             |     |        | or_ln138_1         | or        | auto                     | 0       |
+|     and_ln138_fu_2031_p2                              |     |        | and_ln138          | and       | auto                     | 0       |
+|     and_ln138_1_fu_2037_p2                            |     |        | and_ln138_1        | and       | auto                     | 0       |
+|     and_ln139_fu_2043_p2                              |     |        | and_ln139          | and       | auto                     | 0       |
+|     it_1_fu_1479_p2                                   |     |        | it_1               | add       | fabric                   | 0       |
+|     xor_ln111_fu_1497_p2                              |     |        | xor_ln111          | xor       | auto                     | 0       |
+|     or_cond_fu_1503_p2                                |     |        | or_cond            | and       | auto                     | 0       |
+|    + deriv_float_s (grp_deriv_float_s_fu_735)         | 14  |        |                    |           |                          |         |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | v2                 | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul4               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub5               | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul6               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub7               | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | al                 | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub                | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | be                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul12              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul13              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | vd                 | fsub      | fulldsp                  | 6       |
+|      xor_ln73_fu_549_p2                               |     |        | xor_ln73           | xor       | auto                     | 0       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul15              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul17              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | vq                 | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul19              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | r                  | fmul      | maxdsp                   | 3       |
+|      icmp_ln74_fu_505_p2                              |     |        | icmp_ln74          | setne     | auto                     | 0       |
+|      icmp_ln74_1_fu_511_p2                            |     |        | icmp_ln74_1        | seteq     | auto                     | 0       |
+|      or_ln74_fu_517_p2                                |     |        | or_ln74            | or        | auto                     | 0       |
+|      fcmp_32ns_32ns_1_2_no_dsp_1_U23                  |     |        | tmp_s              | fcmp      | auto                     | 1       |
+|      and_ln74_fu_523_p2                               |     |        | and_ln74           | and       | auto                     | 0       |
+|      r_1_fu_529_p3                                    |     |        | r_1                | select    | auto_sel                 | 0       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul20              | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub1               | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | Lq                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul21              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | psid               | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | psiq               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul22              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul23              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | dpsid              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul24              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul25              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | dpsiq              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul26              | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub2               | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul27              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | add                | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul28              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | add3               | fsub      | fulldsp                  | 6       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | sub3               | fsub      | fulldsp                  | 6       |
+|      fdiv_32ns_32ns_32_16_no_dsp_1_U22                |     |        | did_write_assign   | fdiv      | fabric                   | 15      |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul29              | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub4               | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul30              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U19           | 2   |        | add4               | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U21                | 3   |        | mul31              | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub6               | fsub      | fulldsp                  | 6       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U20               | 2   |        | sub8               | fsub      | fulldsp                  | 6       |
+|      fdiv_32ns_32ns_32_16_no_dsp_1_U22                |     |        | diq_write_assign   | fdiv      | fabric                   | 15      |
+|    + harmonics_float_s (grp_harmonics_float_s_fu_391) | 7   |        |                    |           |                          |         |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul1               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | c2                 | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul2               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | s2                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul4               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul5               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | c4                 | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul7               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | s4                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul9               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul10              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_c5               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul12              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul13              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_s5               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul14              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul15              | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | h_c6               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul17              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul18              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_s6               | fadd      | fulldsp                  | 6       |
+|    + dik_float_s                                      | 7   |        |                    |           |                          |         |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul7_i             | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul8_i             | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U44               | 2   |        | ca                 | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul10_i            | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul11_i            | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U43           | 2   |        | add12_i            | fsub      | fulldsp                  | 6       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U43           | 2   |        | ca_3               | fsub      | fulldsp                  | 6       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U44               | 2   |        | sub_i              | fsub      | fulldsp                  | 6       |
+|      icmp_ln26_fu_222_p2                              |     |        | icmp_ln26          | seteq     | auto                     | 0       |
+|      icmp_ln26_2_fu_228_p2                            |     |        | icmp_ln26_2        | seteq     | auto                     | 0       |
+|      sparsemux_7_2_32_1_1_U46                         |     |        | ca_4               | sparsemux | onehotencoding_realdef   | 0       |
+|      sparsemux_7_2_32_1_1_U47                         |     |        | sa                 | sparsemux | onehotencoding_realdef   | 0       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul1               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U44               | 2   |        | sub                | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul2               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul3               | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U43           | 2   |        | add                | fsub      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U45                | 3   |        | mul4               | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U43           | 2   |        | sub5               | fsub      | fulldsp                  | 6       |
+|    + harmonics_float_s (grp_harmonics_float_s_fu_771) | 7   |        |                    |           |                          |         |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul1               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | c2                 | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul2               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | s2                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul4               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul5               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | c4                 | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul7               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | s4                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul9               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul10              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_c5               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul12              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul13              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_s5               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul14              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul15              | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | h_c6               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul17              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul18              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_s6               | fadd      | fulldsp                  | 6       |
+|   + deriv_float_s (grp_deriv_float_s_fu_555)          | 14  |        |                    |           |                          |         |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | v2                 | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul4               | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub5               | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul6               | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub7               | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | al                 | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub                | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | be                 | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul12              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul13              | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | vd                 | fsub      | fulldsp                  | 6       |
+|     xor_ln73_fu_549_p2                                |     |        | xor_ln73           | xor       | auto                     | 0       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul15              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul17              | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | vq                 | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul19              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | r                  | fmul      | maxdsp                   | 3       |
+|     icmp_ln74_fu_505_p2                               |     |        | icmp_ln74          | setne     | auto                     | 0       |
+|     icmp_ln74_1_fu_511_p2                             |     |        | icmp_ln74_1        | seteq     | auto                     | 0       |
+|     or_ln74_fu_517_p2                                 |     |        | or_ln74            | or        | auto                     | 0       |
+|     fcmp_32ns_32ns_1_2_no_dsp_1_U23                   |     |        | tmp_s              | fcmp      | auto                     | 1       |
+|     and_ln74_fu_523_p2                                |     |        | and_ln74           | and       | auto                     | 0       |
+|     r_1_fu_529_p3                                     |     |        | r_1                | select    | auto_sel                 | 0       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul20              | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub1               | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | Lq                 | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul21              | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | psid               | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | psiq               | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul22              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul23              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | dpsid              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul24              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul25              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | dpsiq              | fmul      | maxdsp                   | 3       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul26              | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub2               | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul27              | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | add                | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul28              | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | add3               | fsub      | fulldsp                  | 6       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | sub3               | fsub      | fulldsp                  | 6       |
+|     fdiv_32ns_32ns_32_16_no_dsp_1_U22                 |     |        | did_write_assign   | fdiv      | fabric                   | 15      |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul29              | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub4               | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul30              | fmul      | maxdsp                   | 3       |
+|     faddfsub_32ns_32ns_32_7_full_dsp_1_U19            | 2   |        | add4               | fsub      | fulldsp                  | 6       |
+|     fmul_32ns_32ns_32_4_max_dsp_1_U21                 | 3   |        | mul31              | fmul      | maxdsp                   | 3       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub6               | fsub      | fulldsp                  | 6       |
+|     fsub_32ns_32ns_32_7_full_dsp_1_U20                | 2   |        | sub8               | fsub      | fulldsp                  | 6       |
+|     fdiv_32ns_32ns_32_16_no_dsp_1_U22                 |     |        | diq_write_assign   | fdiv      | fabric                   | 15      |
+|    + harmonics_float_s (grp_harmonics_float_s_fu_391) | 7   |        |                    |           |                          |         |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul                | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul1               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | c2                 | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul2               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | s2                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul4               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul5               | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | c4                 | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul7               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | s4                 | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul9               | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul10              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_c5               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul12              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul13              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_s5               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul14              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul15              | fmul      | maxdsp                   | 3       |
+|      fsub_32ns_32ns_32_7_full_dsp_1_U15               | 2   |        | h_c6               | fadd      | fulldsp                  | 6       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul17              | fmul      | maxdsp                   | 3       |
+|      fmul_32ns_32ns_32_4_max_dsp_1_U16                | 3   |        | mul18              | fmul      | maxdsp                   | 3       |
+|      faddfsub_32ns_32ns_32_7_full_dsp_1_U14           | 2   |        | h_s6               | fadd      | fulldsp                  | 6       |
+|   + step_float_Outline_VITIS_LOOP_179_1               | 0   |        |                    |           |                          |         |
+|     icmp_ln179_fu_189_p2                              |     |        | icmp_ln179         | seteq     | auto                     | 0       |
+|     add_ln179_fu_195_p2                               |     |        | add_ln179          | add       | fabric                   | 0       |
+|     sparsemux_7_2_1_1_1_U103                          |     |        | tmp                | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U104                       |     |        | tmp_s              | sparsemux | onehotencoding_realdef   | 0       |
+|     icmp_ln179_1_fu_289_p2                            |     |        | icmp_ln179_1       | setne     | auto                     | 0       |
+|     icmp_ln179_2_fu_295_p2                            |     |        | icmp_ln179_2       | seteq     | auto                     | 0       |
+|     or_ln179_fu_301_p2                                |     |        | or_ln179           | or        | auto                     | 0       |
+|     icmp_ln179_3_fu_244_p2                            |     |        | icmp_ln179_3       | setne     | auto                     | 0       |
+|     or_ln179_1_fu_305_p2                              |     |        | or_ln179_1         | or        | auto                     | 0       |
+|     and_ln179_fu_309_p2                               |     |        | and_ln179          | and       | auto                     | 0       |
+|     and_ln179_1_fu_315_p2                             |     |        | and_ln179_1        | and       | auto                     | 0       |
+|     sparsemux_7_2_32_1_1_x_U105                       |     |        | tmp_22             | sparsemux | onehotencoding_realdef   | 0       |
+|     xor_ln179_fu_321_p2                               |     |        | xor_ln179          | xor       | auto                     | 0       |
+|     and_ln179_2_fu_326_p2                             |     |        | and_ln179_2        | and       | auto                     | 0       |
+|     idc1_1_fu_332_p3                                  |     |        | idc1_1             | select    | auto_sel                 | 0       |
+|   + step_float_Outline_VITIS_LOOP_185_2               | 0   |        |                    |           |                          |         |
+|     icmp_ln185_fu_189_p2                              |     |        | icmp_ln185         | seteq     | auto                     | 0       |
+|     add_ln185_fu_195_p2                               |     |        | add_ln185          | add       | fabric                   | 0       |
+|     sparsemux_7_2_1_1_1_U121                          |     |        | tmp_23             | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U122                       |     |        | tmp_24             | sparsemux | onehotencoding_realdef   | 0       |
+|     icmp_ln185_1_fu_289_p2                            |     |        | icmp_ln185_1       | setne     | auto                     | 0       |
+|     icmp_ln185_2_fu_295_p2                            |     |        | icmp_ln185_2       | seteq     | auto                     | 0       |
+|     or_ln185_fu_301_p2                                |     |        | or_ln185           | or        | auto                     | 0       |
+|     icmp_ln185_3_fu_244_p2                            |     |        | icmp_ln185_3       | setne     | auto                     | 0       |
+|     or_ln185_1_fu_305_p2                              |     |        | or_ln185_1         | or        | auto                     | 0       |
+|     and_ln185_fu_309_p2                               |     |        | and_ln185          | and       | auto                     | 0       |
+|     and_ln185_1_fu_315_p2                             |     |        | and_ln185_1        | and       | auto                     | 0       |
+|     sparsemux_7_2_32_1_1_x_U123                       |     |        | tmp_25             | sparsemux | onehotencoding_realdef   | 0       |
+|     xor_ln185_fu_321_p2                               |     |        | xor_ln185          | xor       | auto                     | 0       |
+|     and_ln185_2_fu_326_p2                             |     |        | and_ln185_2        | and       | auto                     | 0       |
+|     idc2_1_fu_332_p3                                  |     |        | idc2_1             | select    | auto_sel                 | 0       |
+|   + step_float_Outline_VITIS_LOOP_192_3               | 0   |        |                    |           |                          |         |
+|     icmp_ln192_fu_216_p2                              |     |        | icmp_ln192         | seteq     | auto                     | 0       |
+|     add_ln192_fu_222_p2                               |     |        | add_ln192          | add       | fabric                   | 0       |
+|     sparsemux_7_2_2_1_1_U139                          |     |        | tmp_28             | sparsemux | onehotencoding_realdef   | 0       |
+|     off_fu_246_p2                                     |     |        | off                | seteq     | auto                     | 0       |
+|     sparsemux_7_2_1_1_1_U140                          |     |        | tmp_29             | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U141                       |     |        | tmp_30             | sparsemux | onehotencoding_realdef   | 0       |
+|     sparsemux_7_2_32_1_1_x_U142                       |     |        | a_assign           | sparsemux | onehotencoding_realdef   | 0       |
+|     icmp_ln194_fu_432_p2                              |     |        | icmp_ln194         | setne     | auto                     | 0       |
+|     icmp_ln194_1_fu_438_p2                            |     |        | icmp_ln194_1       | seteq     | auto                     | 0       |
+|     or_ln194_fu_444_p2                                |     |        | or_ln194           | or        | auto                     | 0       |
+|     and_ln194_fu_448_p2                               |     |        | and_ln194          | and       | auto                     | 0       |
+|     icmp_ln19_fu_325_p2                               |     |        | icmp_ln19          | setne     | auto                     | 0       |
+|     icmp_ln19_2_fu_331_p2                             |     |        | icmp_ln19_2        | seteq     | auto                     | 0       |
+|     or_ln19_fu_337_p2                                 |     |        | or_ln19            | or        | auto                     | 0       |
+|     and_ln19_fu_343_p2                                |     |        | and_ln19           | and       | auto                     | 0       |
+|     xor_ln19_fu_357_p2                                |     |        | xor_ln19           | xor       | auto                     | 0       |
+|     select_ln19_fu_379_p3                             |     |        | select_ln19        | select    | auto_sel                 | 0       |
+|     icmp_ln194_2_fu_403_p2                            |     |        | icmp_ln194_2       | setne     | auto                     | 0       |
+|     icmp_ln194_3_fu_409_p2                            |     |        | icmp_ln194_3       | seteq     | auto                     | 0       |
+|     or_ln194_1_fu_454_p2                              |     |        | or_ln194_1         | or        | auto                     | 0       |
+|     and_ln194_1_fu_458_p2                             |     |        | and_ln194_1        | and       | auto                     | 0       |
+|     icmp_ln195_fu_469_p2                              |     |        | icmp_ln195         | seteq     | auto                     | 0       |
+|     zk0_1_fu_478_p3                                   |     |        | zk0_1              | select    | auto_sel                 | 0       |
+|     nz_2_fu_486_p2                                    |     |        | nz_2               | add       | fabric                   | 0       |
+|     or_ln194_2_fu_463_p2                              |     |        | or_ln194_2         | or        | auto                     | 0       |
+|     or_ln194_3_fu_492_p2                              |     |        | or_ln194_3         | or        | auto                     | 0       |
+|     and_ln194_2_fu_496_p2                             |     |        | and_ln194_2        | and       | auto                     | 0       |
+|     nz_1_fu_501_p3                                    |     |        | nz_1               | select    | auto_sel                 | 0       |
+|     zk0_2_fu_509_p3                                   |     |        | zk0_2              | select    | auto_sel                 | 0       |
+|  + volte_vmotor_Pipeline_RD                           | 0   |        |                    |           |                          |         |
+|    icmp_ln97_fu_146_p2                                |     |        | icmp_ln97          | seteq     | auto                     | 0       |
+|    add_ln97_fu_152_p2                                 |     |        | add_ln97           | add       | fabric                   | 0       |
++-------------------------------------------------------+-----+--------+--------------------+-----------+--------------------------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
++----------------+-----------+-----------+------+------+--------+--------+----------+------+---------+------------------+
+| Name           | Usage     | Type      | BRAM | URAM | CE_REG | Pragma | Variable | Impl | Latency | Bitwidth, Depth, |
+|                |           |           |      |      |        |        |          |      |         | Banks            |
++----------------+-----------+-----------+------+------+--------+--------+----------+------+---------+------------------+
+| + volte_vmotor |           |           | 2    | 0    |        |        |          |      |         |                  |
+|   ctrl_s_axi_U | interface | s_axilite |      |      |        |        |          |      |         |                  |
+|   gmem_m_axi_U | interface | m_axi     | 2    |      |        |        |          |      |         |                  |
+|   LB_U         | rom_1p    |           |      |      | N      |        | LB       | auto | 1       | 2, 16, 1         |
+|   LC_U         | rom_1p    |           |      |      | N      |        | LC       | auto | 1       | 2, 16, 1         |
++----------------+-----------+-----------+------+------+--------+--------+----------+------+---------+------------------+
+
+
+================================================================
+== Pragma Report
+================================================================
+* Ignored Pragmas
++-----------------+-----------------------+--------------------------------------------+-----------------+
+| Type            | Options               | Location                                   | Messages        |
++-----------------+-----------------------+--------------------------------------------+-----------------+
+| INLINE          |                       | in anglestep (src/engine_core.hpp:63)      | Not implemented |
+| INLINE          |                       | in substepa (src/engine_core.hpp:82)       | Not implemented |
+| UNROLL          |                       | in substepa (src/engine_core.hpp:91)       | Not implemented |
+| UNROLL          |                       | in substepa (src/engine_core.hpp:111)      | Not implemented |
+| UNROLL          |                       | in substepa (src/engine_core.hpp:126)      | Not implemented |
+| UNROLL          |                       | in substepa (src/engine_core.hpp:138)      | Not implemented |
+| UNROLL          |                       | in substepa (src/engine_core.hpp:143)      | Not implemented |
+| UNROLL          |                       | in substepa (src/engine_core.hpp:149)      | Not implemented |
+| INLINE          |                       | in substep (src/engine_core.hpp:168)       | Not implemented |
+| INLINE          |                       | in terminalcostp (src/engine_core.hpp:176) | Not implemented |
+| INLINE          |                       | in terminalcost (src/engine_core.hpp:186)  | Not implemented |
+| INLINE          |                       | in engine_decide (src/engine_hw.hpp:13)    | Not implemented |
+| ARRAY_PARTITION | variable=A complete   | in engine_decide (src/engine_hw.hpp:18)    | Not implemented |
+| UNROLL          |                       | in engine_decide (src/engine_hw.hpp:22)    | Not implemented |
+| UNROLL          |                       | in engine_decide (src/engine_hw.hpp:36)    | Not implemented |
+| ARRAY_PARTITION | variable=J complete   | in engine_decide (src/engine_hw.hpp:44)    | Not implemented |
+| ARRAY_PARTITION | variable=bad complete | in engine_decide (src/engine_hw.hpp:45)    | Not implemented |
+| UNROLL          |                       | in engine_decide (src/engine_hw.hpp:54)    | Not implemented |
+| UNROLL          |                       | in engine_decide (src/engine_hw.hpp:67)    | Not implemented |
+| INLINE          |                       | in unpack_state (src/engine_hw.hpp:90)     | Not implemented |
+| INLINE          |                       | in volte_mag (src/volte_engine.h:15)       | Not implemented |
+| LOOP_FLATTEN    | off                   | in volte_vmotor (src/volte_vmotor.cpp:93)  | Not implemented |
++-----------------+-----------------------+--------------------------------------------+-----------------+
+
+* Inferred Pragmas
++-----------------+------------------------------------+------------------------------------------------------------------+------------------------------------------+
+| Type            | Options                            | Location                                                         | Inferred From                            |
++-----------------+------------------------------------+------------------------------------------------------------------+------------------------------------------+
+| ARRAY_PARTITION | dim=1 type=complete variable=seg   | variable seg in volte_vmotor (src/volte_vmotor.cpp:113)          | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=ia    | variable ia in volte_vmotor (src/volte_vmotor.cpp:128)           | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=g     | variable g in volte_vmotor (src/volte_vmotor.cpp:154)            | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=ia162 | variable ia162 in volte_vmotor (src/volte_vmotor.cpp:158)        | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=ia    | variable ia in volte_vm::step<float> (src/vmotor_core.hpp:173)   | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=v     | variable v in volte_vm::step<float> (src/vmotor_core.hpp:174)    | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=ib    | variable ib in volte_vm::step<float> (src/vmotor_core.hpp:182)   | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=ic    | variable ic in volte_vm::step<float> (src/vmotor_core.hpp:190)   | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=i2    | variable i2 in volte_vm::step<float> (src/vmotor_core.hpp:201)   | syn.array_partition.complete_threshold=4 |
+| ARRAY_PARTITION | dim=1 type=complete variable=e     | variable e in volte_vm::resolve<float> (src/vmotor_core.hpp:126) | syn.array_partition.complete_threshold=4 |
++-----------------+------------------------------------+------------------------------------------------------------------+------------------------------------------+
+
+* Implemented Pragmas
++-----------------+---------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
+| Type            | Options                         | Location                                                                                                                                           |
++-----------------+---------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
+| INLINE          |                                 | in _z10pack_state8ap_fixedili25eli13el9ap_q_mode5el9ap_o_mode3eli0ees2_s2_s_ili18eli2els0_5els1_3eli0ees3_s2_7ap_uintili4ee (src/engine_hw.hpp:77) |
+| INLINE          | off                             | in volte_vm::harmonics<float> (src/vmotor_core.hpp:36)                                                                                             |
+| INLINE          | off                             | in volte_vm::toabc<float> (src/vmotor_core.hpp:51)                                                                                                 |
+| INLINE          | off                             | in volte_vm::deriv<float> (src/vmotor_core.hpp:64)                                                                                                 |
+| INLINE          | off                             | in volte_vm::dik<float> (src/vmotor_core.hpp:85)                                                                                                   |
+| INLINE          | off                             | in volte_vm::resolve<float> (src/vmotor_core.hpp:97)                                                                                               |
+| INLINE          | off                             | in volte_vm::step<float> (src/vmotor_core.hpp:168)                                                                                                 |
+| INLINE          |                                 | in _zl15engine_exchangern3hls6streami7ap_uintili160eeli0eeerns0_is1_ili32eeli0eees2_ (src/volte_vmotor.cpp:22)                                     |
+| INLINE          |                                 | in _zl5fbitsf (src/volte_vmotor.cpp:37)                                                                                                            |
+| ARRAY_PARTITION | dim=1 type=complete variable=wd | in volte_vmotor (src/volte_vmotor.cpp:95)                                                                                                          |
++-----------------+---------------------------------+----------------------------------------------------------------------------------------------------------------------------------------------------+
+
+* Valid Pragma Syntax
++-----------------+--------------------------------------------------------------------------------+----------------------------------------------+
+| Type            | Options                                                                        | Location                                     |
++-----------------+--------------------------------------------------------------------------------+----------------------------------------------+
+| PIPELINE        | ii=1                                                                           | in engine_decide (src/engine_hw.hpp:49)      |
+| INLINE          |                                                                                | in pack_state (src/engine_hw.hpp:77)         |
+| INLINE          | off                                                                            | in harmonics (src/vmotor_core.hpp:36)        |
+| ALLOCATION      | operation instances=fmul limit=1                                               | in harmonics (src/vmotor_core.hpp:37)        |
+| ALLOCATION      | operation instances=fadd limit=1                                               | in harmonics (src/vmotor_core.hpp:38)        |
+| ALLOCATION      | operation instances=fsub limit=1                                               | in harmonics (src/vmotor_core.hpp:39)        |
+| ALLOCATION      | operation instances=fdiv limit=1                                               | in harmonics (src/vmotor_core.hpp:40)        |
+| INLINE          | off                                                                            | in toabc (src/vmotor_core.hpp:51)            |
+| ALLOCATION      | operation instances=fmul limit=1                                               | in toabc (src/vmotor_core.hpp:52)            |
+| ALLOCATION      | operation instances=fadd limit=1                                               | in toabc (src/vmotor_core.hpp:53)            |
+| ALLOCATION      | operation instances=fsub limit=1                                               | in toabc (src/vmotor_core.hpp:54)            |
+| ALLOCATION      | operation instances=fdiv limit=1                                               | in toabc (src/vmotor_core.hpp:55)            |
+| INLINE          | off                                                                            | in deriv (src/vmotor_core.hpp:64)            |
+| ALLOCATION      | operation instances=fmul limit=1                                               | in deriv (src/vmotor_core.hpp:65)            |
+| ALLOCATION      | operation instances=fadd limit=1                                               | in deriv (src/vmotor_core.hpp:66)            |
+| ALLOCATION      | operation instances=fsub limit=1                                               | in deriv (src/vmotor_core.hpp:67)            |
+| ALLOCATION      | operation instances=fdiv limit=1                                               | in deriv (src/vmotor_core.hpp:68)            |
+| INLINE          | off                                                                            | in dik (src/vmotor_core.hpp:85)              |
+| ALLOCATION      | operation instances=fmul limit=1                                               | in dik (src/vmotor_core.hpp:86)              |
+| ALLOCATION      | operation instances=fadd limit=1                                               | in dik (src/vmotor_core.hpp:87)              |
+| ALLOCATION      | operation instances=fsub limit=1                                               | in dik (src/vmotor_core.hpp:88)              |
+| ALLOCATION      | operation instances=fdiv limit=1                                               | in dik (src/vmotor_core.hpp:89)              |
+| INLINE          | off                                                                            | in resolve (src/vmotor_core.hpp:97)          |
+| ALLOCATION      | operation instances=fmul limit=1                                               | in resolve (src/vmotor_core.hpp:98)          |
+| ALLOCATION      | operation instances=fadd limit=1                                               | in resolve (src/vmotor_core.hpp:99)          |
+| ALLOCATION      | operation instances=fsub limit=1                                               | in resolve (src/vmotor_core.hpp:100)         |
+| ALLOCATION      | operation instances=fdiv limit=1                                               | in resolve (src/vmotor_core.hpp:101)         |
+| INLINE          | off                                                                            | in step (src/vmotor_core.hpp:168)            |
+| ALLOCATION      | operation instances=fmul limit=1                                               | in step (src/vmotor_core.hpp:169)            |
+| ALLOCATION      | operation instances=fadd limit=1                                               | in step (src/vmotor_core.hpp:170)            |
+| ALLOCATION      | operation instances=fsub limit=1                                               | in step (src/vmotor_core.hpp:171)            |
+| ALLOCATION      | operation instances=fdiv limit=1                                               | in step (src/vmotor_core.hpp:172)            |
+| INLINE          |                                                                                | in engine_exchange (src/volte_vmotor.cpp:22) |
+| PROTOCOL        | mode=fixed                                                                     | in engine_exchange (src/volte_vmotor.cpp:25) |
+| INLINE          |                                                                                | in fbits (src/volte_vmotor.cpp:37)           |
+| INTERFACE       | mode=axis port=st_out                                                          | in volte_vmotor (src/volte_vmotor.cpp:47)    |
+| INTERFACE       | mode=axis port=dec_in                                                          | in volte_vmotor (src/volte_vmotor.cpp:48)    |
+| INTERFACE       | mode=m_axi port=gmem offset=slave bundle=gmem depth=4096 max_widen_bitwidth=32 | in volte_vmotor (src/volte_vmotor.cpp:49)    |
+| INTERFACE       | mode=s_axilite port=gmem bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:50)    |
+| INTERFACE       | mode=s_axilite port=psi1 bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:51)    |
+| INTERFACE       | mode=s_axilite port=psi5 bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:52)    |
+| INTERFACE       | mode=s_axilite port=Ld bundle=ctrl                                             | in volte_vmotor (src/volte_vmotor.cpp:53)    |
+| INTERFACE       | mode=s_axilite port=Lq bundle=ctrl                                             | in volte_vmotor (src/volte_vmotor.cpp:54)    |
+| INTERFACE       | mode=s_axilite port=R bundle=ctrl                                              | in volte_vmotor (src/volte_vmotor.cpp:55)    |
+| INTERFACE       | mode=s_axilite port=satK bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:56)    |
+| INTERFACE       | mode=s_axilite port=invSatI2 bundle=ctrl                                       | in volte_vmotor (src/volte_vmotor.cpp:57)    |
+| INTERFACE       | mode=s_axilite port=Rimb bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:58)    |
+| INTERFACE       | mode=s_axilite port=Cdc bundle=ctrl                                            | in volte_vmotor (src/volte_vmotor.cpp:59)    |
+| INTERFACE       | mode=s_axilite port=vdrop bundle=ctrl                                          | in volte_vmotor (src/volte_vmotor.cpp:60)    |
+| INTERFACE       | mode=s_axilite port=w bundle=ctrl                                              | in volte_vmotor (src/volte_vmotor.cpp:61)    |
+| INTERFACE       | mode=s_axilite port=cw bundle=ctrl                                             | in volte_vmotor (src/volte_vmotor.cpp:62)    |
+| INTERFACE       | mode=s_axilite port=sw bundle=ctrl                                             | in volte_vmotor (src/volte_vmotor.cpp:63)    |
+| INTERFACE       | mode=s_axilite port=dt bundle=ctrl                                             | in volte_vmotor (src/volte_vmotor.cpp:64)    |
+| INTERFACE       | mode=s_axilite port=id0 bundle=ctrl                                            | in volte_vmotor (src/volte_vmotor.cpp:65)    |
+| INTERFACE       | mode=s_axilite port=iq0 bundle=ctrl                                            | in volte_vmotor (src/volte_vmotor.cpp:66)    |
+| INTERFACE       | mode=s_axilite port=c0 bundle=ctrl                                             | in volte_vmotor (src/volte_vmotor.cpp:67)    |
+| INTERFACE       | mode=s_axilite port=s0 bundle=ctrl                                             | in volte_vmotor (src/volte_vmotor.cpp:68)    |
+| INTERFACE       | mode=s_axilite port=vdc0 bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:69)    |
+| INTERFACE       | mode=s_axilite port=mode bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:70)    |
+| INTERFACE       | mode=s_axilite port=opt bundle=ctrl                                            | in volte_vmotor (src/volte_vmotor.cpp:71)    |
+| INTERFACE       | mode=s_axilite port=nper bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:72)    |
+| INTERFACE       | mode=s_axilite port=ndec_max bundle=ctrl                                       | in volte_vmotor (src/volte_vmotor.cpp:73)    |
+| INTERFACE       | mode=s_axilite port=nsteps bundle=ctrl                                         | in volte_vmotor (src/volte_vmotor.cpp:74)    |
+| INTERFACE       | mode=s_axilite port=seg_steps bundle=ctrl                                      | in volte_vmotor (src/volte_vmotor.cpp:75)    |
+| INTERFACE       | mode=s_axilite port=nvec bundle=ctrl                                           | in volte_vmotor (src/volte_vmotor.cpp:76)    |
+| INTERFACE       | mode=s_axilite port=log_en bundle=ctrl                                         | in volte_vmotor (src/volte_vmotor.cpp:77)    |
+| INTERFACE       | mode=s_axilite port=pk_demag bundle=ctrl                                       | in volte_vmotor (src/volte_vmotor.cpp:78)    |
+| INTERFACE       | mode=s_axilite port=vmax_out bundle=ctrl                                       | in volte_vmotor (src/volte_vmotor.cpp:79)    |
+| INTERFACE       | mode=s_axilite port=ipk_out bundle=ctrl                                        | in volte_vmotor (src/volte_vmotor.cpp:80)    |
+| INTERFACE       | mode=s_axilite port=ndec_out bundle=ctrl                                       | in volte_vmotor (src/volte_vmotor.cpp:81)    |
+| INTERFACE       | mode=s_axilite port=return bundle=ctrl                                         | in volte_vmotor (src/volte_vmotor.cpp:82)    |
+| ALLOCATION      | operation instances=fmul limit=2                                               | in volte_vmotor (src/volte_vmotor.cpp:84)    |
+| ALLOCATION      | operation instances=fadd limit=2                                               | in volte_vmotor (src/volte_vmotor.cpp:85)    |
+| ALLOCATION      | operation instances=fsub limit=2                                               | in volte_vmotor (src/volte_vmotor.cpp:86)    |
+| ALLOCATION      | operation instances=fdiv limit=1                                               | in volte_vmotor (src/volte_vmotor.cpp:87)    |
+| ARRAY_PARTITION | variable=wd complete                                                           | in volte_vmotor (src/volte_vmotor.cpp:95)    |
+| PIPELINE        | ii=1                                                                           | in volte_vmotor (src/volte_vmotor.cpp:98)    |
++-----------------+--------------------------------------------------------------------------------+----------------------------------------------+
+
+
