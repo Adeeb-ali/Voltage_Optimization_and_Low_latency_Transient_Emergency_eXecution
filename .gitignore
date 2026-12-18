@@ -21,6 +21,7 @@ model/study
 model/mpc_eval
 model/export_cases
 model/headroom
+model/closed_table
 results/*.bin
 
 # Python / Jupyter

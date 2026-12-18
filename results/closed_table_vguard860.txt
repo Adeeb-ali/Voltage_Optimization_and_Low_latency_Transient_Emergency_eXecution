@@ -1,0 +1,54 @@
+trained 30 KB (36x12x12x4)               4281 cells used of      62208
+trained 108 KB (72x16x16x4)             10252 cells used of     221184
+trained 547 KB (72x36x36x4)             21996 cells used of    1119744
+trained 3888 KB (144x48x48x8)           53599 cells used of    7962624
+
+condition            rival                              cut     worse  engine vs rival  max Vdc
+nominal              VOLTE engine                    23.37%         7            0.00%
+nominal              open-loop table (32 opt.)       12.71%         8           12.52%
+nominal              closed-loop 30 KB (36x12x12x4)    21.33%        21            2.81%   868.8 V
+nominal              closed-loop 108 KB (72x16x16x4)    20.28%        12            4.11%   873.2 V
+nominal              closed-loop 547 KB (72x36x36x4)    17.30%         5            7.98%   869.4 V
+nominal              closed-loop 3888 KB (144x48x48x8)    10.54%         6           15.05%   865.8 V
+hot_magnets          VOLTE engine                    21.77%        25            0.00%
+hot_magnets          open-loop table (32 opt.)       13.64%        12            9.86%
+hot_magnets          closed-loop 30 KB (36x12x12x4)    19.77%        33            2.73%   869.4 V
+hot_magnets          closed-loop 108 KB (72x16x16x4)    19.41%        27            3.20%   869.5 V
+hot_magnets          closed-loop 547 KB (72x36x36x4)    16.62%        19            6.89%   871.0 V
+hot_magnets          closed-loop 3888 KB (144x48x48x8)    10.76%        17           13.23%   866.7 V
+L_minus20            VOLTE engine                    19.95%        23            0.00%
+L_minus20            open-loop table (32 opt.)       12.37%        22            8.98%
+L_minus20            closed-loop 30 KB (36x12x12x4)    19.07%        33            1.21%   869.4 V
+L_minus20            closed-loop 108 KB (72x16x16x4)    18.75%        27            1.65%   875.2 V
+L_minus20            closed-loop 547 KB (72x36x36x4)    15.18%        26            6.03%   868.8 V
+L_minus20            closed-loop 3888 KB (144x48x48x8)     8.16%        20           13.32%   863.7 V
+hot_and_L            VOLTE engine                    21.77%        12            0.00%
+hot_and_L            open-loop table (32 opt.)       13.75%        14            9.64%
+hot_and_L            closed-loop 30 KB (36x12x12x4)    20.85%        25            1.29%   870.3 V
+hot_and_L            closed-loop 108 KB (72x16x16x4)    20.18%        18            2.17%   875.0 V
+hot_and_L            closed-loop 547 KB (72x36x36x4)    17.25%        14            5.95%   869.1 V
+hot_and_L            closed-loop 3888 KB (144x48x48x8)    10.11%        13           13.55%   866.9 V
+unusual_currents     VOLTE engine                    23.38%        15            0.00%
+unusual_currents     open-loop table (32 opt.)       11.69%        25           13.51%
+unusual_currents     closed-loop 30 KB (36x12x12x4)    20.12%        26            4.44%   869.7 V
+unusual_currents     closed-loop 108 KB (72x16x16x4)    18.61%        14            6.25%   869.1 V
+unusual_currents     closed-loop 547 KB (72x36x36x4)    13.58%        15           12.13%   869.5 V
+unusual_currents     closed-loop 3888 KB (144x48x48x8)     7.58%        11           17.80%   864.6 V
+angle_error_3deg     VOLTE engine                    23.17%        10            0.00%
+angle_error_3deg     open-loop table (32 opt.)       12.72%         8           12.29%
+angle_error_3deg     closed-loop 30 KB (36x12x12x4)    21.21%        25            2.70%   869.5 V
+angle_error_3deg     closed-loop 108 KB (72x16x16x4)    20.28%        17            3.83%   873.2 V
+angle_error_3deg     closed-loop 547 KB (72x36x36x4)    17.64%         7            7.34%   869.4 V
+angle_error_3deg     closed-loop 3888 KB (144x48x48x8)    10.73%         4           14.65%   866.9 V
+unbalanced           VOLTE engine                    22.92%        15            0.00%
+unbalanced           open-loop table (32 opt.)       12.51%         9           12.20%
+unbalanced           closed-loop 30 KB (36x12x12x4)    20.96%        25            2.67%   868.8 V
+unbalanced           closed-loop 108 KB (72x16x16x4)    19.91%        16            3.99%   872.9 V
+unbalanced           closed-loop 547 KB (72x36x36x4)    17.08%         9            7.65%   869.3 V
+unbalanced           closed-loop 3888 KB (144x48x48x8)    10.37%        10           14.67%   867.7 V
+combined             VOLTE engine                    23.36%         9            0.00%
+combined             open-loop table (32 opt.)       13.38%        17           11.97%
+combined             closed-loop 30 KB (36x12x12x4)    21.35%        33            2.70%   870.0 V
+combined             closed-loop 108 KB (72x16x16x4)    19.65%        22            4.93%   870.6 V
+combined             closed-loop 547 KB (72x36x36x4)    15.07%        13           10.56%   868.8 V
+combined             closed-loop 3888 KB (144x48x48x8)     8.48%        10           17.02%   867.7 V
