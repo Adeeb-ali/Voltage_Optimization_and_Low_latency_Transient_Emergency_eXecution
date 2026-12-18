@@ -50,3 +50,13 @@ headroom: tmax 250 us, Ts 1 us, Vdc limit 870 V
   best open loop (6561, per case) cut  14.02 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.42 % lower
   engine                     cut  21.24 % | worse  28 (max 1.57 %) | max Vdc  870.0 V | vs table   9.33 % lower
   roll2                      cut  24.32 % | worse   2 (max 0.03 %) | max Vdc  870.0 V | vs table  12.74 % lower
+[L_minus20] 432 cases, 1068 s
+  stored table (32 opt.)     cut  12.37 % | worse  22 (max 4.48 %) | max Vdc  891.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  13.08 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.78 % lower
+  engine                     cut  18.22 % | worse  36 (max 3.26 %) | max Vdc  870.0 V | vs table   7.10 % lower
+  roll2                      cut  23.92 % | worse   2 (max 0.06 %) | max Vdc  870.0 V | vs table  13.43 % lower
+[hot_and_L] 432 cases, 1076 s
+  stored table (32 opt.)     cut  13.75 % | worse  14 (max 2.32 %) | max Vdc  890.2 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  14.21 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.51 % lower
+  engine                     cut  20.73 % | worse  15 (max 0.98 %) | max Vdc  870.0 V | vs table   8.50 % lower
+  roll2                      cut  24.07 % | worse   3 (max 0.04 %) | max Vdc  870.0 V | vs table  12.27 % lower

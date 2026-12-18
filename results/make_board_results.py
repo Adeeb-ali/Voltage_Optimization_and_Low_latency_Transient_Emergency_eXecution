@@ -53,7 +53,7 @@ w("| Engine against the stored table | **%.2f – %.2f %% lower** (target 10 %%)
 w("| Stuck-OFF cut | %.2f – %.2f %%, never worse than shorting |" % (mn([r["cut"] for r in R["top_off"]]), mx([r["cut"] for r in R["top_off"]])))
 w("| Highest DC link under the engine | **870.0 V** in every stuck-ON and stuck-OFF run (limit 900 V); the table reaches %.1f V |"
   % mx([r["table_vmax"] for r in R["top_on"]]))
-w("| Best possible cut (ceiling) | %.2f – %.2f %%; the engine reaches %.1f – %.1f %% of it |"
+w("| Best reference controller found (ceiling) | %.2f – %.2f %%; the engine reaches %.1f – %.1f %% of it |"
   % (mn(C100.values()), mx(C100.values()), mn(ratio.values()), mx(ratio.values())))
 w("| Timing | met; WNS **+0.512 ns** after the timing fix (was +0.042 ns) |\n")
 
@@ -114,7 +114,7 @@ w("### What `roll2` (the ceiling) is\n")
 w("A reference controller with three advantages the engine does not have: it **knows the true detailed motor exactly**")
 w("(saliency, saturation, diode drops), it **looks two decisions ahead** (all 9 × 9 = 81 two-period sequences), and it has")
 w("**unlimited computing time**. For every sequence it simulates the real short afterwards until the peak has passed, so its")
-w("score is exact. It uses the same 870 V limit and 1 µs decision period. Its result is a lower bound on the best possible cut.\n")
+w("score is exact. It uses the same 870 V limit and 1 µs decision period. It is the best reference controller found, not a proof of the best possible.\n")
 
 w("## Hardware\n")
 w("| | First build | Timing-fixed build |\n|---|---|---|")
@@ -140,7 +140,7 @@ for c in conds:
     r = ON[c]
     w("| %s | %.2f %% | %.2f %% | **%.2f %%** | %d (%.2f %%) | %.1f V | %.1f V | %d |"
       % (c, r["cut"], r["table_cut"], r["eng_vs_table"], r["worse"], r["max_worse"], r["vmax"], r["table_vmax"], r["table_over_900"]))
-w("\nThe table is the best of 32 fixed 4 × 5 µs patterns, looked up per fault. The engine beats it by more than 10 % in every")
+w("\nThe table is the 32-option stored table: 32 fixed 4 × 5 µs patterns, one looked up per fault. The engine beats it by more than 10 % in every")
 w("condition. In `unusual_currents` the table breaks the 900 V limit in 4 faults; the engine never goes above 870 V.")
 w("`angle_error_3deg` and `combined` apply each fault's real rotor-angle error to what the engine measures.\n")
 
@@ -217,13 +217,13 @@ w("0.85 points per 5 % of inductance error. Down to −15 % every minimum target
 w("margin the worst case is 0.96 %). At −20 % the cut drops below 20 % and the worst case exceeds 2 %.")
 w("**So the engine needs the inductance to within about 15 %.** The design provides this through AXI-Lite updates from the ARM.\n")
 
-w("## 8. Ceiling test: how much cut is possible at all?\n")
+w("## 8. Ceiling test: the best reference controller found\n")
 w("`model/headroom` runs reference controllers that know the true motor exactly and have no time limit. The strongest, `roll2`,")
 w("tries every two-period sequence of the 9 states, then simulates the real short until the peak has passed.\n")
 w("| Condition | Ceiling, 100 µs | Ceiling, 250 µs | Engine (board) | Engine / ceiling |\n|---|---|---|---|---|")
 for c in conds:
     w("| %s | %.2f %% | %s | %.2f %% | %.1f %% |" % (c, C100[c], ("%.2f %%" % C250[c]) if c in C250 else "running", ON[c]["cut"], ratio[c]))
-w("\n**No controller reaches 25 %% in any condition.** The ceiling is %.2f – %.2f %%. For nominal, a 250 µs window adds only %.2f points"
+w("\n**No controller tested reaches 25 %% in any condition.** The ceiling is %.2f – %.2f %%. For nominal, a 250 µs window adds only %.2f points"
   % (mn(C100.values()), mx(C100.values()), C250["nominal"] - C100["nominal"]))
 w("(%.2f %%); the 250 µs pass for the other conditions was still running when this was written. The engine reaches %.1f – %.1f %% of the ceiling; the largest gap is `hot_magnets` (%.1f points)."
   % (C250["nominal"], mn(ratio.values()), mx(ratio.values()), C100["hot_magnets"] - ON["hot_magnets"]["cut"]))
@@ -259,7 +259,7 @@ rows = [
 for r in rows:
     w("| %s | %s | %s | %s | %s |" % r)
 w("\n\"Choices within 5 % of the best\" (99.5 – 100 %) and \"virtual motor error against the reference\" (0.52 %) were measured")
-w("in the earlier board run (`results/board_results.md`) and still hold: this build gives identical engine peaks.\n")
+w("in the earlier board run (`results/board_results.md`) and were not re-measured on this build.\n")
 
 w("## How to reproduce\n")
 w("Repository: `https://github.com/Adeeb-ali/Voltage_Optimization_and_Low_latency_Transient_Emergency_eXecution` (branch `main`).\n")

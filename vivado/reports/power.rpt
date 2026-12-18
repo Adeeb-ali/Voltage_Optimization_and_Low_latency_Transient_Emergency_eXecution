@@ -1,16 +1,16 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date             : Fri Dec 18 17:42:45 2026
+| Date             : Sat Dec 19 05:48:06 2026
 | Host             : deer-Veriton-M6660G running 64-bit Ubuntu 22.04.5 LTS
-| Command          : report_power -file /home/deer/FPGA_project/Voltage_Optimization_and_Low_latency_Transient_Emergency_eXecution/VOLTE/vivado_src/output/power.rpt
-| Design           : volte_wrapper
+| Command          : report_power -file vivado/reports/power.rpt
+| Design           : design_1_wrapper
 | Device           : xc7z020clg400-1
 | Design State     : routed
 | Grade            : commercial
 | Process          : typical
 | Characterization : Production
------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------------
 
 Power Report
 
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 2.194        |
+| Total On-Chip Power (W)  | 2.172        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 2.043        |
-| Device Static (W)        | 0.151        |
+| Dynamic (W)              | 2.021        |
+| Device Static (W)        | 0.150        |
 | Effective TJA (C/W)      | 11.5         |
-| Max Ambient (C)          | 59.7         |
-| Junction Temperature (C) | 50.3         |
+| Max Ambient (C)          | 60.0         |
+| Junction Temperature (C) | 50.0         |
 | Confidence Level         | Medium       |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,21 +52,21 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
-| Clocks                   |     0.088 |        3 |       --- |             --- |
-| Slice Logic              |     0.130 |    68945 |       --- |             --- |
-|   LUT as Logic           |     0.109 |    26518 |     53200 |           49.85 |
-|   CARRY4                 |     0.011 |     2898 |     13300 |           21.79 |
-|   Register               |     0.008 |    29446 |    106400 |           27.67 |
-|   LUT as Shift Register  |     0.002 |      323 |     17400 |            1.86 |
-|   LUT as Distributed RAM |    <0.001 |      202 |     17400 |            1.16 |
-|   F7/F8 Muxes            |    <0.001 |      139 |     53200 |            0.26 |
-|   Others                 |     0.000 |     2963 |       --- |             --- |
-| Signals                  |     0.178 |    53801 |       --- |             --- |
+| Clocks                   |     0.094 |        3 |       --- |             --- |
+| Slice Logic              |     0.109 |    71299 |       --- |             --- |
+|   LUT as Logic           |     0.093 |    27820 |     53200 |           52.29 |
+|   CARRY4                 |     0.008 |     2694 |     13300 |           20.26 |
+|   Register               |     0.006 |    30253 |    106400 |           28.43 |
+|   LUT as Shift Register  |     0.001 |      344 |     17400 |            1.98 |
+|   F7/F8 Muxes            |    <0.001 |      353 |     53200 |            0.66 |
+|   LUT as Distributed RAM |    <0.001 |       16 |     17400 |            0.09 |
+|   Others                 |     0.000 |     3025 |       --- |             --- |
+| Signals                  |     0.169 |    55773 |       --- |             --- |
 | Block RAM                |    <0.001 |      0.5 |       140 |            0.36 |
-| DSPs                     |     0.115 |      145 |       220 |           65.91 |
+| DSPs                     |     0.118 |      155 |       220 |           70.45 |
 | PS7                      |     1.530 |        1 |       --- |             --- |
-| Static Power             |     0.151 |          |           |                 |
-| Total                    |     2.194 |          |           |                 |
+| Static Power             |     0.150 |          |           |                 |
+| Total                    |     2.172 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -76,7 +76,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.531 |       0.512 |      0.019 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.509 |       0.491 |      0.019 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.017 |       0.000 |      0.017 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -89,7 +89,7 @@ Table of Contents
 | MGTAVcc   |       1.000 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | MGTAVtt   |       1.200 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | MGTVccaux |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
-| Vccpint   |       1.000 |     0.764 |       0.727 |      0.037 |       NA    | Unspecified | NA         |
+| Vccpint   |       1.000 |     0.764 |       0.727 |      0.036 |       NA    | Unspecified | NA         |
 | Vccpaux   |       1.800 |     0.060 |       0.050 |      0.010 |       NA    | Unspecified | NA         |
 | Vccpll    |       1.800 |     0.018 |       0.015 |      0.003 |       NA    | Unspecified | NA         |
 | Vcco_ddr  |       1.500 |     0.459 |       0.457 |      0.002 |       NA    | Unspecified | NA         |
@@ -136,11 +136,11 @@ Table of Contents
 2.2 Clock Constraints
 ---------------------
 
-+------------+-----------------------------------------+-----------------+
-| Clock      | Domain                                  | Constraint (ns) |
-+------------+-----------------------------------------+-----------------+
-| clk_fpga_0 | volte_i/ps7/inst/FCLK_CLK_unbuffered[0] |            10.0 |
-+------------+-----------------------------------------+-----------------+
++------------+-------------------------------------------------------------+-----------------+
+| Clock      | Domain                                                      | Constraint (ns) |
++------------+-------------------------------------------------------------+-----------------+
+| clk_fpga_0 | design_1_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0] |            10.0 |
++------------+-------------------------------------------------------------+-----------------+
 
 
 3. Detailed Reports
@@ -149,23 +149,25 @@ Table of Contents
 3.1 By Hierarchy
 ----------------
 
-+--------------------+-----------+
-| Name               | Power (W) |
-+--------------------+-----------+
-| volte_wrapper      |     2.043 |
-|   volte_i          |     2.043 |
-|     gpio_latency   |     0.002 |
-|       U0           |     0.002 |
-|     ps7            |     1.531 |
-|       inst         |     1.531 |
-|     sc_ctrl        |     0.007 |
-|       inst         |     0.007 |
-|     sc_mem         |     0.009 |
-|       inst         |     0.009 |
-|     volte_engine_0 |     0.264 |
-|       inst         |     0.264 |
-|     volte_vmotor_0 |     0.230 |
-|       inst         |     0.230 |
-+--------------------+-----------+
++--------------------------+-----------+
+| Name                     | Power (W) |
++--------------------------+-----------+
+| design_1_wrapper         |     2.021 |
+|   design_1_i             |     2.021 |
+|     axi_gpio_0           |     0.002 |
+|       U0                 |     0.002 |
+|     axi_mem_intercon     |     0.003 |
+|       s00_couplers       |     0.003 |
+|     axi_register_slice_0 |     0.005 |
+|       inst               |     0.005 |
+|     axi_smc              |     0.004 |
+|       inst               |     0.004 |
+|     processing_system7_0 |     1.531 |
+|       inst               |     1.531 |
+|     volte_engine_axis_0  |     0.226 |
+|       inst               |     0.226 |
+|     volte_vmotor_0       |     0.248 |
+|       inst               |     0.248 |
++--------------------------+-----------+
 
 

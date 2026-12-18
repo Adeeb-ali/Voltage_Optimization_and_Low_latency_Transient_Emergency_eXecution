@@ -1,5 +1,7 @@
 # VOLTE board results (PYNQ-Z2, 100 MHz)
 
+> **Older build.** These results are from the first board build (one fault type, 82-cycle latency, WNS +0.041 ns). The current results are in [`board_results_optimisation.md`](board_results_optimisation.md).
+
 Bitstream: `jupyter/volte/volte.bit` (timing met, WNS +0.041 ns). Notebook: `jupyter/volte/volte_board_test.ipynb`.
 Raw data: `jupyter/volte/results_board.json`, per-fault nominal results in `jupyter/volte/results_board_nominal_cases.csv`.
 

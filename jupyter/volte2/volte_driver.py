@@ -120,7 +120,9 @@ def load_golden(path="golden_replay.csv"):
 class Volte(object):
     def __init__(self, bitfile=None, download=True):
         here = os.path.dirname(os.path.abspath(__file__))
-        self.bitfile = bitfile or os.path.join(here, "volte.bit")
+        self.bitfile = bitfile or os.path.join(here, "volte_oc.bit")
+        if not os.path.isabs(self.bitfile) and not os.path.exists(self.bitfile):
+            self.bitfile = os.path.join(here, self.bitfile)
         self.overlay = Overlay(self.bitfile, download=download)
         if download:
             # PYNQ 2.5 leaves FCLK0 at its boot value (62.5 MHz) instead of the 100 MHz in the .hwh;

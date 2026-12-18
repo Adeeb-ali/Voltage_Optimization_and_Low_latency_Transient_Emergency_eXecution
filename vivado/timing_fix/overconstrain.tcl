@@ -1,6 +1,6 @@
-# usage: vivado -mode batch -source overconstrain.tcl -tclargs <impl_1 run folder holding design_1_wrapper_opt.dcp>
+# usage: vivado -mode batch -source overconstrain.tcl -tclargs <impl_1 run folder holding <top>_opt.dcp>
 set R [file normalize [lindex $argv 0]]
-open_checkpoint $R/design_1_wrapper_opt.dcp
+open_checkpoint [lindex [glob $R/*_opt.dcp] 0]
 proc wns {} { return [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]] }
 proc whs {} { return [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -hold]] }
 set clk [get_clocks clk_fpga_0]

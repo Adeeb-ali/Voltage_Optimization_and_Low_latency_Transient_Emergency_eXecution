@@ -6,8 +6,8 @@ cells (Cell → Run All). With `STRIDE = 1` (all 432 faults per condition) the w
 
 | File | What it is |
 |---|---|
-| `volte.bit`, `volte.hwh` | Overlay: virtual motor + VOLTE engine (stuck ON / stuck OFF) + latency monitor, 100 MHz, WNS +0.042 ns |
-| `volte_oc.bit`, `volte_oc.hwh` | Same design, re-placed and re-routed for timing: WNS +0.512 ns, identical results |
+| `volte_oc.bit`, `volte_oc.hwh` | **Use this.** Overlay (timing-fixed, WNS +0.512 ns); the driver loads it by default |
+| `volte.bit`, `volte.hwh` | First build of the same overlay: virtual motor + VOLTE engine (stuck ON / stuck OFF) + latency monitor, 100 MHz, WNS +0.042 ns |
 | `volte_driver.py` | Python driver: register maps, fixed-point formats, run / replay / latency |
 | `volte_optimisation_test.ipynb` | Replay, all fault types, safety margin, table comparison, noise / delay, sensor margin, engine not told the motor values, inductance sweep |
 | `volte_board_test.ipynb` | The original board test (replay, one fault in detail, full sweep, latency) |

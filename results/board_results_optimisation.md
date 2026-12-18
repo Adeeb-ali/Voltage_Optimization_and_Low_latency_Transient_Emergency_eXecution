@@ -19,7 +19,7 @@ demagnetising current against shorting the motor at once. "Worse" counts faults 
 | Engine against the stored table | **11.16 – 13.52 % lower** (target 10 %) |
 | Stuck-OFF cut | 37.45 – 39.47 %, never worse than shorting |
 | Highest DC link under the engine | **870.0 V** in every stuck-ON and stuck-OFF run (limit 900 V); the table reaches 909.4 V |
-| Best possible cut (ceiling) | 23.59 – 24.26 %; the engine reaches 94.5 – 97.4 % of it |
+| Best reference controller found (ceiling) | 23.59 – 24.26 %; the engine reaches 94.5 – 97.4 % of it |
 | Timing | met; WNS **+0.512 ns** after the timing fix (was +0.042 ns) |
 
 ## 1. Test setup and definitions
@@ -93,7 +93,7 @@ double-precision engine on 99.91 % of decisions with the same 23.37 % cut (HLS C
 A reference controller with three advantages the engine does not have: it **knows the true detailed motor exactly**
 (saliency, saturation, diode drops), it **looks two decisions ahead** (all 9 × 9 = 81 two-period sequences), and it has
 **unlimited computing time**. For every sequence it simulates the real short afterwards until the peak has passed, so its
-score is exact. It uses the same 870 V limit and 1 µs decision period. Its result is a lower bound on the best possible cut.
+score is exact. It uses the same 870 V limit and 1 µs decision period. It is the best reference controller found, not a proof of the best possible.
 
 ## 2. Hardware
 
@@ -131,7 +131,7 @@ RTL or HLS change. The new worst path is a carry chain in the engine's candidate
 | unbalanced | 22.91 % | 12.48 % | **12.22 %** | 18 (0.27 %) | 870.0 V | 893.0 V | 0 |
 | combined | 23.33 % | 13.35 % | **11.98 %** | 13 (0.33 %) | 870.0 V | 889.4 V | 0 |
 
-The table is the best of 32 fixed 4 × 5 µs patterns, looked up per fault. The engine beats it by more than 10 % in every
+The table is the 32-option stored table: 32 fixed 4 × 5 µs patterns, one looked up per fault. The engine beats it by more than 10 % in every
 condition. In `unusual_currents` the table breaks the 900 V limit in 4 faults; the engine never goes above 870 V.
 `angle_error_3deg` and `combined` apply each fault's real rotor-angle error to what the engine measures.
 
@@ -261,7 +261,7 @@ When the engine is told the true inductance, the cut stays at 23.3 % at every po
 margin the worst case is 0.96 %). At −20 % the cut drops below 20 % and the worst case exceeds 2 %.
 **So the engine needs the inductance to within about 15 %.** The design provides this through AXI-Lite updates from the ARM.
 
-## 10. Ceiling test: how much cut is possible at all?
+## 10. Ceiling test: the best reference controller found
 
 `model/headroom` runs reference controllers that know the true motor exactly and have no time limit. The strongest, `roll2`,
 tries every two-period sequence of the 9 states, then simulates the real short until the peak has passed.
@@ -270,14 +270,14 @@ tries every two-period sequence of the 9 states, then simulates the real short u
 |---|---|---|---|---|
 | nominal | 23.98 % | 24.05 % | 23.36 % | 97.4 % |
 | hot_magnets | 24.26 % | 24.32 % | 22.92 % | 94.5 % |
-| L_minus20 | 23.86 % | running | 22.88 % | 95.9 % |
-| hot_and_L | 24.02 % | running | 23.39 % | 97.4 % |
+| L_minus20 | 23.86 % | 23.92 % | 22.88 % | 95.9 % |
+| hot_and_L | 24.02 % | 24.07 % | 23.39 % | 97.4 % |
 | unusual_currents | 24.01 % | running | 23.37 % | 97.3 % |
 | angle_error_3deg | 23.98 % | running | 23.15 % | 96.5 % |
 | unbalanced | 23.59 % | running | 22.91 % | 97.1 % |
 | combined | 24.14 % | running | 23.33 % | 96.7 % |
 
-**No controller reaches 25 % in any condition.** The ceiling is 23.59 – 24.26 %. For nominal, a 250 µs window adds only 0.07 points
+**No controller tested reaches 25 % in any condition.** The ceiling is 23.59 – 24.26 %. For nominal, a 250 µs window adds only 0.07 points
 (24.05 %); the 250 µs pass for the other conditions was still running when this was written. The engine reaches 94.5 – 97.4 % of the ceiling; the largest gap is `hot_magnets` (1.3 points).
 The `engine` rows inside `headroom_all.txt` use nominal motor values and no angle error, so compare the ceiling with the board column above.
 
@@ -311,7 +311,7 @@ figure was set on that first motor, so it is not a reachable target here; the me
 | Board use at 100 MHz | fits, timing met | < 80 % DSP and BRAM | 70.5 % DSP, 0.4 % BRAM, WNS +0.512 ns | excellent ✅ |
 
 "Choices within 5 % of the best" (99.5 – 100 %) and "virtual motor error against the reference" (0.52 %) were measured
-in the earlier board run (`results/board_results.md`) and still hold: this build gives identical engine peaks.
+in the earlier board run (`results/board_results.md`) and were not re-measured on this build.
 
 ## 13. How to reproduce
 
