@@ -2,15 +2,17 @@
 //
 // Closed-loop flux-steering shutdown engine. Every decision period Ts it:
 //   1. predicts the measured state to the end of the current period (compute delay),
-//   2. predicts each of the 9 legal leg states of B/C for one period,
+//   2. predicts each legal leg state for one period (9 or 18, depending on the fault),
 //   3. scores each by the peak demagnetising current it implies if the motor were
 //      shorted afterwards: J = max(peak -id during the period, Ich + |psi/L|)
-//      (after an upper ASC the stator flux rotates on a circle),
+//      (after an active short the stator flux rotates on a circle),
 //   4. rejects states that push the DC link above vlim, and applies the best one
 //      (staying in the short unless the gain beats a small hysteresis).
 //
 // Model: non-salient PMSM in phase variables, Euler steps, isolated neutral,
-// closed-form diode / floating-phase logic. Phase A top switch is stuck ON.
+// closed-form diode / floating-phase logic.
+// Faults: 0 = phase-A top switch stuck ON  (A clamped to DC+, 9 states of B/C, short = upper ASC)
+//         1 = phase-A top switch stuck OFF (A bottom or off, 18 states, short = lower ASC)
 // Units: A, V. psi/L is expressed in amps (Ich = psi_pm / L).
 #pragma once
 
@@ -33,6 +35,7 @@ struct EngParams {
     T  vlim;   // DC-link limit used by the engine (V)
     T  hyst;   // A
     T  eps;    // zero-current threshold (A)
+    int fault = 0;   // 0 top stuck ON, 1 top stuck OFF
 };
 
 template <class T, class TC = T>
@@ -45,6 +48,18 @@ struct EngState {
 // leg code of healthy legs for state st (0..8): B = st/3, C = st%3; 0 top, 1 bottom, 2 off
 inline int legB(int st) { return st / 3; }
 inline int legC(int st) { return st % 3; }
+
+// Leg codes for any fault. State 0 is always the active short of that fault.
+//   fault 0: A = top (stuck ON);  B = st/3, C = st%3
+//   fault 1: A = bottom for st < 9, off for st >= 9; B, C ordered bottom, top, off
+inline int numStates(int fault) { return fault == 0 ? 9 : 18; }
+inline void legsOf(int fault, int st, int& la, int& lb, int& lc) {
+    if (fault == 0) { la = 0; lb = st / 3; lc = st % 3; return; }
+    static const int ORD[3] = {1, 0, 2};
+    la = st < 9 ? 1 : 2;
+    lb = ORD[(st % 9) / 3];
+    lc = ORD[st % 3];
+}
 
 template <class T>
 inline T tmin(T a, T b) { return a < b ? a : b; }
@@ -74,17 +89,17 @@ inline AngleStep<T, TC> angleStep(const EngParams<T, TC, TK>& P, TC c, TC s) {
     return a;
 }
 
-// One Euler sub-step with the angle part given. lb / lc = leg codes of B / C
-// (0 top, 1 bottom, 2 off). pk tracks max(-id).
+// One Euler sub-step with the angle part given. la / lb / lc = leg codes of A / B / C
+// (0 top, 1 bottom, 2 off). pk tracks max(-id). Any leg may float (zero current).
+// With la = 0 (phase A clamped to DC+) every operation is the same as the 9-state form.
 template <class T, class TC, class TK>
-inline void subStepA(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int lb, int lc, T& pk,
-                     const AngleStep<T, TC>& A) {
+inline void subStepA3(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int la, int lb, int lc, T& pk,
+                      const AngleStep<T, TC>& A) {
 #pragma HLS INLINE
     const T ZERO = T(0);
-    const T ea = A.e[0], eb = A.e[1], ec = A.e[2];
     T i[3] = {x.ia, x.ib, x.ic};
-    T e[3] = {ea, eb, ec};
-    int code[3] = {0, lb, lc};
+    T e[3] = {A.e[0], A.e[1], A.e[2]};
+    int code[3] = {la, lb, lc};
     T v[3];
     bool fl[3];
     for (int k = 0; k < 3; ++k) {
@@ -96,21 +111,34 @@ inline void subStepA(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int lb, 
         else if (i[k] < -P.eps) v[k] = x.vdc;        // top diode
         else { v[k] = ZERO; fl[k] = true; }
     }
-    // both healthy legs floating (A is always clamped): open circuit, currents zero
-    if (fl[1] && fl[2]) {
-        T vn = x.vdc - ea;
-        T vbq = vn + eb, vcq = vn + ec;
-        bool cb = (vbq > x.vdc) || (vbq < ZERO);
-        bool cc = (vcq > x.vdc) || (vcq < ZERO);
-        if (cb) { v[1] = vbq > x.vdc ? x.vdc : ZERO; fl[1] = false; }
-        if (cc) { v[2] = vcq > x.vdc ? x.vdc : ZERO; fl[2] = false; }
-        if (!cb && !cc) { v[1] = vbq; v[2] = vcq; }
+    // all three legs floating: the pair with the largest back-emf difference conducts
+    // once that difference exceeds the DC link
+    if (fl[0] && fl[1] && fl[2]) {
+        int kx = 0, kn = 0;
+        for (int k = 1; k < 3; ++k) {
+#pragma HLS UNROLL
+            if (e[k] > e[kx]) kx = k;
+            if (e[k] < e[kn]) kn = k;
+        }
+        if (e[kx] - e[kn] > x.vdc) { v[kx] = x.vdc; v[kn] = ZERO; fl[kx] = false; fl[kn] = false; }
+    }
+    // two floating legs, leg j clamped: open circuit, currents zero
+    if ((int)fl[0] + (int)fl[1] + (int)fl[2] == 2) {
+        int j = !fl[0] ? 0 : (!fl[1] ? 1 : 2);
+        int p = j == 0 ? 1 : 0, q = j == 2 ? 1 : 2;   // the floating legs, p < q
+        T vn = v[j] - e[j];
+        T vpq = vn + e[p], vqq = vn + e[q];
+        bool cp = (vpq > x.vdc) || (vpq < ZERO);
+        bool cq = (vqq > x.vdc) || (vqq < ZERO);
+        if (cp) { v[p] = vpq > x.vdc ? x.vdc : ZERO; fl[p] = false; }
+        if (cq) { v[q] = vqq > x.vdc ? x.vdc : ZERO; fl[q] = false; }
+        if (!cp && !cq) { v[p] = vpq; v[q] = vqq; }
     }
     // exactly one floating leg k: required voltage (v_j+v_l)/2 + 1.5 e_k
-    for (int k = 1; k < 3; ++k) {
+    for (int k = 0; k < 3; ++k) {
 #pragma HLS UNROLL
-        int j = (k == 1) ? 0 : 0, l = (k == 1) ? 2 : 1;
-        bool only = fl[k] && !fl[3 - k];
+        int j = k == 0 ? 1 : 0, l = k == 2 ? 1 : 2;
+        bool only = fl[k] && !fl[j] && !fl[l];
         if (only) {
             T vq = (v[j] + v[l]) * T(0.5) + e[k] * T(1.5);
             if (vq > x.vdc) { v[k] = x.vdc; fl[k] = false; }
@@ -118,7 +146,7 @@ inline void subStepA(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int lb, 
             else v[k] = vq;
         }
     }
-    int nfl = (int)fl[1] + (int)fl[2];
+    int nfl = (int)fl[0] + (int)fl[1] + (int)fl[2];
     T di[3] = {ZERO, ZERO, ZERO};
     if (nfl == 0) {
         T vn = (v[0] + v[1] + v[2]) * T(0.33333333333333333);
@@ -127,10 +155,11 @@ inline void subStepA(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int lb, 
             di[k] = T(P.kL * T(v[k] - vn - e[k])) - T(P.kLR * i[k]);
         }
     } else if (nfl == 1) {
-        int k = fl[1] ? 1 : 2, l = fl[1] ? 2 : 1;   // j = 0 (phase A)
-        T vn = (v[0] + v[l] - e[0] - e[l]) * T(0.5);
-        T d0 = T(P.kL * T(v[0] - vn - e[0])) - T(P.kLR * i[0]);
-        di[0] = d0; di[l] = -d0; di[k] = ZERO;
+        int k = fl[0] ? 0 : (fl[1] ? 1 : 2);
+        int j = k == 0 ? 1 : 0, l = k == 2 ? 1 : 2;   // conducting legs, j < l
+        T vn = (v[j] + v[l] - e[j] - e[l]) * T(0.5);
+        T d0 = T(P.kL * T(v[j] - vn - e[j])) - T(P.kLR * i[j]);
+        di[j] = d0; di[l] = -d0; di[k] = ZERO;
     }
     // DC current drawn by legs tied to DC+
     T idc = ZERO;
@@ -145,14 +174,18 @@ inline void subStepA(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int lb, 
     }
     // diode turn-off: a conducting OFF leg whose current changed sign stops at zero
     bool z[3] = {false, false, false};
-    for (int k = 1; k < 3; ++k) {
+    for (int k = 0; k < 3; ++k) {
 #pragma HLS UNROLL
         if (code[k] == 2 && !fl[k] && ((i[k] > ZERO && n[k] < ZERO) || (i[k] < ZERO && n[k] > ZERO))) z[k] = true;
         if (fl[k]) z[k] = true;
     }
-    if (z[1] && z[2]) { n[0] = ZERO; n[1] = ZERO; n[2] = ZERO; }
-    else if (z[1]) { T d = (n[0] - n[2]) * T(0.5); n[0] = d; n[2] = -d; n[1] = ZERO; }
-    else if (z[2]) { T d = (n[0] - n[1]) * T(0.5); n[0] = d; n[1] = -d; n[2] = ZERO; }
+    int nz = (int)z[0] + (int)z[1] + (int)z[2];
+    if (nz >= 2) { n[0] = ZERO; n[1] = ZERO; n[2] = ZERO; }
+    else if (nz == 1) {
+        int k = z[0] ? 0 : (z[1] ? 1 : 2);
+        int j = k == 0 ? 1 : 0, l = k == 2 ? 1 : 2;
+        T d = (n[j] - n[l]) * T(0.5); n[j] = d; n[l] = -d; n[k] = ZERO;
+    }
     x.ia = n[0]; x.ib = n[1]; x.ic = n[2];
     x.vdc = x.vdc - T(P.kC * idc);
     x.c = A.c; x.s = A.s;
@@ -162,12 +195,22 @@ inline void subStepA(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int lb, 
     pk = tmax<T>(pk, T(-id));
 }
 
-// One Euler sub-step for leg state st (0..8): software reference form.
+// 9-state form (phase A top stuck ON)
+template <class T, class TC, class TK>
+inline void subStepA(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int lb, int lc, T& pk,
+                     const AngleStep<T, TC>& A) {
+#pragma HLS INLINE
+    subStepA3(P, x, 0, lb, lc, pk, A);
+}
+
+// One Euler sub-step for leg state st of fault P.fault: software reference form.
 template <class T, class TC, class TK>
 inline void subStep(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int st, T& pk) {
 #pragma HLS INLINE
     AngleStep<T, TC> A = angleStep(P, x.c, x.s);
-    subStepA(P, x, legB(st), legC(st), pk, A);
+    int la, lb, lc;
+    legsOf(P.fault, st, la, lb, lc);
+    subStepA3(P, x, la, lb, lc, pk, A);
 }
 
 // Terminal cost with the candidate-independent products Ich*c, Ich*s given (full precision).
@@ -195,7 +238,7 @@ inline int decide(const EngParams<T, TC, TK>& P, EngState<T, TC> x, int applied,
     T ib0 = T((x.ib - x.ic) * TC(0.57735026918962576451));
     T start = T(-(x.ia * x.c + ib0 * x.s));
     T best = T(0), j0 = T(0); int bst = -1;
-    for (int st = 0; st < 9; ++st) {
+    for (int st = 0; st < numStates(P.fault); ++st) {
         EngState<T, TC> y = x; T pk = start; bool bad = false;
         for (int k = 0; k < NSUB; ++k) { subStep(P, y, st, pk); if (y.vdc > P.vlim) bad = true; }
         T j = terminalCost(P, y, pk);
