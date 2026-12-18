@@ -23,6 +23,7 @@ model/export_cases
 model/headroom
 model/closed_table
 model/literature
+model/safety
 results/*.bin
 
 # Python / Jupyter
