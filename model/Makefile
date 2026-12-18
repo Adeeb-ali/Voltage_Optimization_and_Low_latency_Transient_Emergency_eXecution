@@ -5,7 +5,7 @@
 #                   (writes ../results/simulation_results.md and ../jupyter/volte/volte_cases.json)
 CXX      ?= g++
 CXXFLAGS ?= -O3 -march=native -std=c++17 -fopenmp
-PROGS    = check_model check_vm oracle study mpc_eval export_cases headroom closed_table literature safety fault_study
+PROGS    = check_model check_vm oracle study mpc_eval export_cases headroom closed_table literature safety fault_study worstcase probe_worst
 CONDS    = nominal hot_magnets L_minus20 hot_and_L unusual_currents angle_error_3deg unbalanced combined
 
 all: $(PROGS)
