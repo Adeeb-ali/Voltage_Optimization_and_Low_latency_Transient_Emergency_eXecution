@@ -44,6 +44,20 @@ Every board number in this README can be checked against a file in this reposito
 | Timing +0.512 ns, 155 DSP, 2.17 W | Vivado, for `volte_oc.bit` | [`vivado/reports/`](vivado/reports) |
 | Fixed point matches double precision (99.91 % identical decisions) | HLS C simulation | [`hls/reports/`](hls/reports) |
 
+**How VOLTE compares with published methods** (full study with 12 sources: [`docs/comparative_study.md`](docs/comparative_study.md)):
+
+| Approach | Handles a failed switch | Closed loop | Needs | Main weakness |
+|---|---|---|---|---|
+| Direct short (industry standard, gate-driver ASC) | yes | no | nothing | large current surge: the baseline VOLTE cuts by 23 % on average |
+| All switches off (freewheeling) | yes | no | nothing | overcharges the DC link at high speed (up to 1,018 V here) |
+| Freewheeling mixed into the short | not stated | yes | current sensing | designed for a healthy inverter; tested at ≤ 2,400 rpm |
+| Two-phase short first | not stated | by rotor position | rotor position | tested on a healthy 15 kW drive |
+| Steer to a safe area, then short | no (needs a working inverter) | yes | offline flux maps | needs time and full control before shorting |
+| 32-option stored table | yes | no | 322-byte table | 12.7 % cut; reached 909 V |
+| **VOLTE** | **yes (stuck ON, stuck OFF, sensor)** | **yes, every 1 µs** | **L and ψ within ~15 %, an FPGA** | **simulated motor only; no guaranteed bound; worst-fault cut 0–14 %** |
+
+The published methods were tested on real motors at low speed; VOLTE on a simulated motor at 30,000–60,000 rpm, so the numbers are not directly comparable. The study says where each method is better.
+
 **The board check, run in Jupyter on the PYNQ-Z2** (screenshot of the run):
 
 ![Jupyter on the PYNQ-Z2: 256/256 bit-exact decisions, 80 cycles = 0.80 us, short now 1506 A, VOLTE 651 A](docs/img/board_jupyter_run.png)
