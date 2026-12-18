@@ -1,0 +1,59 @@
+speed threshold: freewheel 20 / 20 / 0 us at 30k / 45k / 60k rpm
+
+condition          method                          cut   worse    V>900  engine vs method
+nominal            VOLTE engine                 23.37%       7        0                -
+nominal            short now                     0.00%       0        0            23.53%
+nominal            all off (freewheel 20 us)     1.44%     167        0            22.03%
+nominal            speed threshold (2025)        2.78%      75        0            21.10%
+nominal            stepwise short (2022)         4.47%      20        0            19.84%
+nominal            stored table (32 opt.)       12.74%       8        0            12.49%
+nominal            best open loop per case      12.94%       0        0            12.29%
+hot_magnets        VOLTE engine                 21.77%      25        0                -
+hot_magnets        short now                     0.00%       0        0            22.02%
+hot_magnets        all off (freewheel 20 us)     2.39%     161        0            19.64%
+hot_magnets        speed threshold (2025)        3.45%      72        0            18.90%
+hot_magnets        stepwise short (2022)         5.05%      20        0            17.73%
+hot_magnets        stored table (32 opt.)       13.67%      12        0             9.83%
+hot_magnets        best open loop per case      14.02%       0        0             9.48%
+L_minus20          VOLTE engine                 19.95%      23        0                -
+L_minus20          short now                     0.00%       0        0            20.20%
+L_minus20          all off (freewheel 20 us)    -0.22%     203        0            20.06%
+L_minus20          speed threshold (2025)        1.68%      99        0            18.67%
+L_minus20          stepwise short (2022)         3.77%      35        0            16.99%
+L_minus20          stored table (32 opt.)       12.39%      22        0             8.95%
+L_minus20          best open loop per case      13.08%       0        0             8.26%
+hot_and_L          VOLTE engine                 21.77%      12        0                -
+hot_and_L          short now                     0.00%       0        0            22.00%
+hot_and_L          all off (freewheel 20 us)     0.47%     186        0            21.26%
+hot_and_L          speed threshold (2025)        2.29%      86        0            19.95%
+hot_and_L          stepwise short (2022)         4.37%      25        0            18.33%
+hot_and_L          stored table (32 opt.)       13.78%      14        0             9.61%
+hot_and_L          best open loop per case      14.21%       0        0             9.18%
+unusual_currents   VOLTE engine                 23.38%      15        0                -
+unusual_currents   short now                     0.00%       0        0            23.52%
+unusual_currents   all off (freewheel 20 us)     1.40%     167        7            21.81%
+unusual_currents   speed threshold (2025)        2.51%      85        7            21.21%
+unusual_currents   stepwise short (2022)         4.25%      42        5            19.98%
+unusual_currents   stored table (32 opt.)       11.72%      25        5            13.49%
+unusual_currents   best open loop per case      13.01%       0        0            12.36%
+angle_error_3deg   VOLTE engine                 23.17%      10        0                -
+angle_error_3deg   short now                     0.00%       0        0            23.34%
+angle_error_3deg   all off (freewheel 20 us)     1.44%     167        0            21.84%
+angle_error_3deg   speed threshold (2025)        2.78%      75        0            20.90%
+angle_error_3deg   stepwise short (2022)         4.48%      19        0            19.62%
+angle_error_3deg   stored table (32 opt.)       12.74%       8        0            12.26%
+angle_error_3deg   best open loop per case      12.94%       0        0            12.07%
+unbalanced         VOLTE engine                 22.92%      15        0                -
+unbalanced         short now                     0.00%       0        0            23.06%
+unbalanced         all off (freewheel 20 us)     1.42%     170        0            21.59%
+unbalanced         speed threshold (2025)        2.74%      78        0            20.66%
+unbalanced         stepwise short (2022)         4.41%      20        0            19.42%
+unbalanced         stored table (32 opt.)       12.53%       9        0            12.17%
+unbalanced         best open loop per case      12.75%       0        0            11.96%
+combined           VOLTE engine                 23.36%       9        0                -
+combined           short now                     0.00%       0        0            23.68%
+combined           all off (freewheel 20 us)     1.18%     167        1            22.20%
+combined           speed threshold (2025)        2.77%      77        1            21.18%
+combined           stepwise short (2022)         4.60%      22        0            19.84%
+combined           stored table (32 opt.)       13.40%      17        0            11.95%
+combined           best open loop per case      14.01%       0        0            11.36%
