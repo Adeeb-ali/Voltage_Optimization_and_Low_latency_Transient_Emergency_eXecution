@@ -44,6 +44,10 @@ Every board number in this README can be checked against a file in this reposito
 | Timing +0.512 ns, 155 DSP, 2.17 W | Vivado, for `volte_oc.bit` | [`vivado/reports/`](vivado/reports) |
 | Fixed point matches double precision (99.91 % identical decisions) | HLS C simulation | [`hls/reports/`](hls/reports) |
 
+**The board check, run in Jupyter on the PYNQ-Z2** (screenshot of the run):
+
+![Jupyter on the PYNQ-Z2: 256/256 bit-exact decisions, 80 cycles = 0.80 us, short now 1506 A, VOLTE 651 A](docs/img/board_jupyter_run.png)
+
 **Check it yourself on a PYNQ-Z2 in 2 minutes:** copy `jupyter/volte2/` to the board, open a notebook in that folder and run:
 
 ```python
