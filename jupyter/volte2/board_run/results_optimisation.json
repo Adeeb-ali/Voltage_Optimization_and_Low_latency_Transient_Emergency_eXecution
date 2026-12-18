@@ -1,0 +1,478 @@
+{
+ "date": "2019-10-01 10:59:41",
+ "stride": 4,
+ "relsh": 9,
+ "replay_bit_exact": "256/256",
+ "latency_on": 80,
+ "latency_off": 89,
+ "noise_delay": [
+  {
+   "ndet": 0,
+   "noise": 0.0,
+   "cut": 23.29322520620228,
+   "worse": 2,
+   "reaction_us": 1.0,
+   "lat": 80
+  },
+  {
+   "ndet": 0,
+   "noise": 2.0,
+   "cut": 23.251278628288077,
+   "worse": 3,
+   "reaction_us": 1.0,
+   "lat": 80
+  },
+  {
+   "ndet": 0,
+   "noise": 5.0,
+   "cut": 23.154390850760276,
+   "worse": 5,
+   "reaction_us": 1.0,
+   "lat": 80
+  },
+  {
+   "ndet": 1,
+   "noise": 0.0,
+   "cut": 23.270418503148242,
+   "worse": 2,
+   "reaction_us": 2.0,
+   "lat": 80
+  },
+  {
+   "ndet": 1,
+   "noise": 2.0,
+   "cut": 23.226854104378926,
+   "worse": 2,
+   "reaction_us": 2.0,
+   "lat": 80
+  },
+  {
+   "ndet": 1,
+   "noise": 5.0,
+   "cut": 23.115557168884358,
+   "worse": 5,
+   "reaction_us": 2.0,
+   "lat": 80
+  },
+  {
+   "ndet": 2,
+   "noise": 0.0,
+   "cut": 23.26792001006411,
+   "worse": 2,
+   "reaction_us": 3.0,
+   "lat": 80
+  },
+  {
+   "ndet": 2,
+   "noise": 2.0,
+   "cut": 23.24437662296161,
+   "worse": 3,
+   "reaction_us": 3.0,
+   "lat": 80
+  },
+  {
+   "ndet": 2,
+   "noise": 5.0,
+   "cut": 23.139358339801667,
+   "worse": 11,
+   "reaction_us": 3.0,
+   "lat": 80
+  },
+  {
+   "ndet": 5,
+   "noise": 0.0,
+   "cut": 23.11939875848318,
+   "worse": 2,
+   "reaction_us": 6.0,
+   "lat": 80
+  },
+  {
+   "ndet": 5,
+   "noise": 2.0,
+   "cut": 23.09764495860018,
+   "worse": 2,
+   "reaction_us": 6.0,
+   "lat": 80
+  },
+  {
+   "ndet": 5,
+   "noise": 5.0,
+   "cut": 22.9989419650926,
+   "worse": 5,
+   "reaction_us": 6.0,
+   "lat": 80
+  }
+ ],
+ "results": {
+  "top_on": [
+   {
+    "cond": "nominal",
+    "n": 108,
+    "cut": 23.29322520620228,
+    "worse": 2,
+    "max_worse": 0.23034700935807786,
+    "vmax": 869.97705078125,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_magnets",
+    "n": 108,
+    "cut": 22.93719659628585,
+    "worse": 6,
+    "max_worse": 0.6209435642972628,
+    "vmax": 869.986328125,
+    "lat_max": 80
+   },
+   {
+    "cond": "L_minus20",
+    "n": 108,
+    "cut": 22.893082019405966,
+    "worse": 2,
+    "max_worse": 0.2669491373463976,
+    "vmax": 869.8599853515625,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_and_L",
+    "n": 108,
+    "cut": 23.359485610480174,
+    "worse": 4,
+    "max_worse": 0.08520397866962465,
+    "vmax": 869.9365234375,
+    "lat_max": 80
+   },
+   {
+    "cond": "unusual_currents",
+    "n": 108,
+    "cut": 23.424821003237867,
+    "worse": 4,
+    "max_worse": 0.13105411281922377,
+    "vmax": 870.0067749023438,
+    "lat_max": 80
+   },
+   {
+    "cond": "angle_error_3deg",
+    "n": 108,
+    "cut": 23.07917536178911,
+    "worse": 3,
+    "max_worse": 0.22962901357151647,
+    "vmax": 869.97705078125,
+    "lat_max": 80
+   },
+   {
+    "cond": "unbalanced",
+    "n": 108,
+    "cut": 22.839252744692455,
+    "worse": 3,
+    "max_worse": 0.22159085666419406,
+    "vmax": 869.9755859375,
+    "lat_max": 80
+   },
+   {
+    "cond": "combined",
+    "n": 108,
+    "cut": 23.611327346157008,
+    "worse": 6,
+    "max_worse": 0.32929336428447126,
+    "vmax": 869.9841918945312,
+    "lat_max": 80
+   }
+  ],
+  "top_on_margin": [
+   {
+    "cond": "nominal",
+    "n": 108,
+    "cut": 23.177021843659258,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.97705078125,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_magnets",
+    "n": 108,
+    "cut": 22.89417050722159,
+    "worse": 1,
+    "max_worse": 0.014206636909392908,
+    "vmax": 869.986328125,
+    "lat_max": 80
+   },
+   {
+    "cond": "L_minus20",
+    "n": 108,
+    "cut": 22.73999047414268,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.8599853515625,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_and_L",
+    "n": 108,
+    "cut": 23.316116566353813,
+    "worse": 2,
+    "max_worse": 0.07372510359281331,
+    "vmax": 869.9365234375,
+    "lat_max": 80
+   },
+   {
+    "cond": "unusual_currents",
+    "n": 108,
+    "cut": 23.292830884956874,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 870.0067749023438,
+    "lat_max": 80
+   },
+   {
+    "cond": "angle_error_3deg",
+    "n": 108,
+    "cut": 22.961759559902184,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.97705078125,
+    "lat_max": 80
+   },
+   {
+    "cond": "unbalanced",
+    "n": 108,
+    "cut": 22.827579776753257,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.9755859375,
+    "lat_max": 80
+   },
+   {
+    "cond": "combined",
+    "n": 108,
+    "cut": 23.560038584424642,
+    "worse": 2,
+    "max_worse": 0.18449176531926942,
+    "vmax": 869.9841918945312,
+    "lat_max": 80
+   }
+  ],
+  "top_off": [
+   {
+    "cond": "nominal",
+    "n": 108,
+    "cut": 38.63149538828852,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 870.0006103515625,
+    "lat_max": 89
+   },
+   {
+    "cond": "hot_magnets",
+    "n": 108,
+    "cut": 38.212837565158665,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.9780883789062,
+    "lat_max": 89
+   },
+   {
+    "cond": "L_minus20",
+    "n": 108,
+    "cut": 37.813005923979595,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.9723510742188,
+    "lat_max": 89
+   },
+   {
+    "cond": "hot_and_L",
+    "n": 108,
+    "cut": 39.45118116208525,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.98828125,
+    "lat_max": 89
+   },
+   {
+    "cond": "unusual_currents",
+    "n": 108,
+    "cut": 37.72017740719649,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.9907836914062,
+    "lat_max": 89
+   },
+   {
+    "cond": "angle_error_3deg",
+    "n": 108,
+    "cut": 38.26335409253953,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 869.98046875,
+    "lat_max": 89
+   },
+   {
+    "cond": "unbalanced",
+    "n": 108,
+    "cut": 37.960819823460106,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 870.0258178710938,
+    "lat_max": 89
+   },
+   {
+    "cond": "combined",
+    "n": 108,
+    "cut": 38.29414175973207,
+    "worse": 0,
+    "max_worse": 0.0,
+    "vmax": 870.00341796875,
+    "lat_max": 89
+   }
+  ],
+  "sensor_recon": [
+   {
+    "cond": "nominal",
+    "n": 108,
+    "cut": 23.258965274876086,
+    "worse": 2,
+    "max_worse": 0.23034700935807786,
+    "vmax": 869.97705078125,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_magnets",
+    "n": 108,
+    "cut": 22.903094254702093,
+    "worse": 7,
+    "max_worse": 0.905251775576909,
+    "vmax": 869.986328125,
+    "lat_max": 80
+   },
+   {
+    "cond": "L_minus20",
+    "n": 108,
+    "cut": 22.896016555367744,
+    "worse": 4,
+    "max_worse": 0.2669491373463976,
+    "vmax": 869.8599853515625,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_and_L",
+    "n": 108,
+    "cut": 23.314884881654486,
+    "worse": 5,
+    "max_worse": 0.08520397866962465,
+    "vmax": 869.9365234375,
+    "lat_max": 80
+   },
+   {
+    "cond": "unusual_currents",
+    "n": 108,
+    "cut": 23.377796152115874,
+    "worse": 5,
+    "max_worse": 0.27015039417638187,
+    "vmax": 870.0067749023438,
+    "lat_max": 80
+   },
+   {
+    "cond": "angle_error_3deg",
+    "n": 108,
+    "cut": 23.06809438067135,
+    "worse": 3,
+    "max_worse": 0.22962901357151647,
+    "vmax": 869.97705078125,
+    "lat_max": 80
+   },
+   {
+    "cond": "unbalanced",
+    "n": 108,
+    "cut": 22.805313993935716,
+    "worse": 3,
+    "max_worse": 0.22159085666419406,
+    "vmax": 869.9755859375,
+    "lat_max": 80
+   },
+   {
+    "cond": "combined",
+    "n": 108,
+    "cut": 23.58739162450904,
+    "worse": 8,
+    "max_worse": 0.41741542981802926,
+    "vmax": 869.9841918945312,
+    "lat_max": 80
+   }
+  ],
+  "sensor_raw": [
+   {
+    "cond": "nominal",
+    "n": 108,
+    "cut": 21.920535356080844,
+    "worse": 13,
+    "max_worse": 4.928602299541061,
+    "vmax": 871.413818359375,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_magnets",
+    "n": 108,
+    "cut": 22.338465214865238,
+    "worse": 14,
+    "max_worse": 4.081542110383781,
+    "vmax": 870.935546875,
+    "lat_max": 80
+   },
+   {
+    "cond": "L_minus20",
+    "n": 108,
+    "cut": 21.229866821894507,
+    "worse": 13,
+    "max_worse": 3.047527620890984,
+    "vmax": 871.2578125,
+    "lat_max": 80
+   },
+   {
+    "cond": "hot_and_L",
+    "n": 108,
+    "cut": 22.0135567651141,
+    "worse": 13,
+    "max_worse": 2.910252093997513,
+    "vmax": 871.0342407226562,
+    "lat_max": 80
+   },
+   {
+    "cond": "unusual_currents",
+    "n": 108,
+    "cut": 21.80477340475265,
+    "worse": 12,
+    "max_worse": 2.069860855078413,
+    "vmax": 871.0928344726562,
+    "lat_max": 80
+   },
+   {
+    "cond": "angle_error_3deg",
+    "n": 108,
+    "cut": 21.752260280936103,
+    "worse": 13,
+    "max_worse": 4.267328180118018,
+    "vmax": 871.413818359375,
+    "lat_max": 80
+   },
+   {
+    "cond": "unbalanced",
+    "n": 108,
+    "cut": 21.638758140961187,
+    "worse": 13,
+    "max_worse": 4.8253530269106415,
+    "vmax": 871.3497314453125,
+    "lat_max": 80
+   },
+   {
+    "cond": "combined",
+    "n": 108,
+    "cut": 22.259636255188898,
+    "worse": 12,
+    "max_worse": 6.5628929765654584,
+    "vmax": 871.388916015625,
+    "lat_max": 80
+   }
+  ]
+ }
+}
