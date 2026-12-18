@@ -2,9 +2,9 @@
 #include "engine_hw.hpp"
 using namespace volte_hw;
 
-void volte_engine(val_t ia, val_t ib, val_t ic, coef_t c, coef_t s, val_t vdc, ap_uint<4> applied,
+void volte_engine(val_t ia, val_t ib, val_t ic, coef_t c, coef_t s, val_t vdc, leg_state_t applied,
                   gain_t kL, gain_t kLR, val_t Ich, val_t ewl, gain_t kC, coef_t cr, coef_t sr,
-                  val_t vlim, val_t hyst, ap_uint<4>* next_state, val_t* jbest) {
+                  val_t vlim, val_t hyst, ap_uint<1> fault, ap_uint<4> relsh, leg_state_t* next_state, val_t* jbest) {
 #pragma HLS INTERFACE mode=s_axilite port=ia bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=ib bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=ic bundle=ctrl
@@ -21,13 +21,15 @@ void volte_engine(val_t ia, val_t ib, val_t ic, coef_t c, coef_t s, val_t vdc, a
 #pragma HLS INTERFACE mode=s_axilite port=sr bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=vlim bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=hyst bundle=ctrl
+#pragma HLS INTERFACE mode=s_axilite port=fault bundle=ctrl
+#pragma HLS INTERFACE mode=s_axilite port=relsh bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=next_state bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=jbest bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=return bundle=ctrl
 
     EngParams<val_t, coef_t, gain_t> P;
     P.kL = kL; P.kLR = kLR; P.Ich = Ich; P.ewl = ewl; P.kC = kC; P.cr = cr; P.sr = sr;
-    P.vlim = vlim; P.hyst = hyst; P.eps = val_t(0.5);
+    P.vlim = vlim; P.hyst = hyst; P.eps = val_t(0.5); P.fault = fault; P.relShift = relsh;
 
     EngState<val_t, coef_t> x;
     x.ia = ia; x.ib = ib; x.ic = ic; x.c = c; x.s = s; x.vdc = vdc;

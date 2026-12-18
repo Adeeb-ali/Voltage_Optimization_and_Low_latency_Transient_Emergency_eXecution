@@ -41,12 +41,21 @@ VM = dict(CTRL=0x00, GIE=0x04, IER=0x08, ISR=0x0C, GMEM_LO=0x10, GMEM_HI=0x14,
           Cdc=0x5C, vdrop=0x64, w=0x6C, cw=0x74, sw=0x7C, dt=0x84, id0=0x8C, iq0=0x94,
           c0=0x9C, s0=0xA4, vdc0=0xAC, mode=0xB4, opt=0xBC, nper=0xC4, ndec_max=0xCC,
           nsteps=0xD4, seg_steps=0xDC, nvec=0xE4, log_en=0xEC,
-          pk_demag=0xF4, vmax_out=0x104, ipk_out=0x114, ndec_out=0x124)
+          fault=0xF4, cdth=0xFC, sdth=0x104, gb=0x10C, ob=0x114, recon=0x11C, noise=0x124, seed=0x12C,
+          ndet=0x134, pk_demag=0x13C, vmax_out=0x14C, ipk_out=0x15C, ndec_out=0x16C)
 # volte_engine_axis AXI-Lite map
-ENG = dict(kL=0x10, kLR=0x18, Ich=0x20, ewl=0x28, kC=0x30, cr=0x38, sr=0x40, vlim=0x48, hyst=0x50)
+ENG = dict(kL=0x10, kLR=0x18, Ich=0x20, ewl=0x28, kC=0x30, cr=0x38, sr=0x40, vlim=0x48, hyst=0x50,
+           fault=0x58, relsh=0x60)
+
+FAULT_TOP_ON, FAULT_TOP_OFF = 0, 1
 
 # legal leg states with phase-A top stuck on: state = 3*legB + legC, leg code 0=top 1=bottom 2=off
 STATE_NAMES = ["B+ C+ (short)", "B+ C-", "B+ off", "B- C+", "B- C-", "B- off", "off C+", "off C-", "off off"]
+# phase-A top stuck off: states 0-8 with A on its bottom switch, 9-17 with A off;
+# B / C codes in the order bottom, top, off (state 0 = lower short)
+_ORD = ["-", "+", " off"]
+STATE_NAMES_OFF = ["A%s B%s C%s" % (a, _ORD[(s % 9) // 3], _ORD[s % 3]) for a, rng in (("-", range(9)), (" off", range(9, 18))) for s in rng]
+STATE_NAMES_OFF[0] += " (short)"
 
 
 # ---------------------------------------------------------------- number formats
@@ -183,23 +192,29 @@ class Volte(object):
             self.buf.invalidate()
 
     # -- engine ------------------------------------------------------------
-    def set_engine(self, w, L=38e-6, psi=0.024, R=5e-3, C=150e-6, vlim=870.0, hyst=1.0, Ts=TS):
-        """Motor values the engine predicts with (same formulas as export_cases.cpp hwParams)."""
+    def set_engine(self, w, L=38e-6, psi=0.024, R=5e-3, C=150e-6, vlim=870.0, hyst=1.0, Ts=TS,
+                   fault=FAULT_TOP_ON, relsh=0):
+        """Motor values the engine predicts with (same formulas as export_cases.cpp hwParams).
+        fault: FAULT_TOP_ON (9 states) or FAULT_TOP_OFF (18 states).
+        relsh: leave the short only if the gain beats J(short) / 2**relsh (9 = 0.2 %, 0 = off)."""
         h = Ts / NSUB
         p = dict(kL=h / L, kLR=h * R / L, Ich=psi / L, ewl=w * psi, kC=h / C,
                  cr=math.cos(w * h), sr=math.sin(w * h), vlim=vlim, hyst=hyst)
         raw = dict(kL=gain_t(p["kL"], "kL"), kLR=gain_t(p["kLR"], "kLR"), Ich=val_t(p["Ich"], "Ich"),
                    ewl=val_t(p["ewl"], "ewl"), kC=gain_t(p["kC"], "kC"), cr=coef_t(p["cr"], "cr"),
                    sr=coef_t(p["sr"], "sr"), vlim=val_t(p["vlim"], "vlim"), hyst=val_t(p["hyst"], "hyst"))
+        raw["fault"] = int(fault) & 1
+        raw["relsh"] = int(relsh) & 0xF
         for k, v in raw.items():
             self.eng.write(ENG[k], v)
+        p.update(fault=raw["fault"], relsh=raw["relsh"])
         self.engine_params = p
         return raw
 
-    def set_engine_for(self, cond, case):
+    def set_engine_for(self, cond, case, fault=FAULT_TOP_ON, relsh=0):
         m = cond["motor"]
         return self.set_engine(case["w"], L=cond["engine_L"], psi=cond["engine_psi"],
-                               R=m["engine_R"], C=m["engine_C"])
+                               R=m["engine_R"], C=m["engine_C"], fault=fault, relsh=relsh)
 
     # -- latency monitor ---------------------------------------------------
     def clear_latency(self):
@@ -246,15 +261,29 @@ class Volte(object):
         self._wf("R", m["R"]); self._wf("satK", m["satK"]); self._wf("invSatI2", 1.0 / (m["satI"] * m["satI"]))
         self._wf("Rimb", m["Rimb"]); self._wf("Cdc", m["C"]); self._wf("vdrop", m["vdrop"])
 
-    def run(self, cond, case, mode, opt=0, log=True, set_engine=True):
+    def set_measurement(self, angle_err_deg=0.0, gb=1.0, ob=0.0, recon=False, noise=0.0, seed=1, ndet=0):
+        """What the engine sees: rotor angle error, phase-B current sensor gain / offset (recon =
+        rebuild i_b from the sum check), +-noise A uniform on every current, ndet periods of short
+        before the engine takes over (fault detection time)."""
+        a = math.radians(angle_err_deg)
+        self._wf("cdth", math.cos(a)); self._wf("sdth", math.sin(a))
+        self._wf("gb", gb); self._wf("ob", ob); self._wi("recon", 1 if recon else 0)
+        self._wf("noise", noise); self._wi("seed", seed); self._wi("ndet", ndet)
+
+    def run(self, cond, case, mode, opt=0, log=True, set_engine=True, fault=FAULT_TOP_ON, relsh=0, meas=None):
         """One fault on the virtual motor.
         mode MODE_CLOSED: the engine decides every 1 us for 100 us, then permanent short.
-        mode MODE_OPEN  : option code opt (0 = short now, otherwise a 4 x 5 us stored-table pattern).
-        Returns peak demagnetising current, max DC-link voltage, peak current, decisions and the log."""
+        mode MODE_OPEN  : option code opt (0 = short now, otherwise a 4 x 5 us stored-table pattern;
+                          base 9 for FAULT_TOP_ON, base 18 for FAULT_TOP_OFF).
+        meas: dict for set_measurement (None = ideal sensors, no detection delay).
+        Returns peak demagnetising current, max DC-link voltage, peak current, decisions, the log and
+        the reaction time (first period that leaves the short, in us after the fault)."""
         w = case["w"]
         nsteps = int(round(case.get("twin", auto_window(w)) / DT))
         if set_engine and mode == MODE_CLOSED:
-            self.set_engine_for(cond, case)
+            self.set_engine_for(cond, case, fault=fault, relsh=relsh)
+        self._wi("fault", fault)
+        self.set_measurement(**(meas or {}))
         self.set_motor(cond["motor"])
         self._wf("w", w); self._wf("cw", math.cos(w * DT)); self._wf("sw", math.sin(w * DT)); self._wf("dt", DT)
         self._wf("id0", case["id0"]); self._wf("iq0", case["iq0"])
@@ -273,6 +302,8 @@ class Volte(object):
             out["t_us"] = np.arange(nper) * TS * 1e6
             out["id"], out["iq"], out["vdc"] = f[:, 0].astype(float), f[:, 1].astype(float), f[:, 2].astype(float)
             out["state"] = raw[:, 3].astype(int)
+            moved = np.nonzero(out["state"] != 0)[0]
+            out["reaction_us"] = float(out["t_us"][moved[0]]) if len(moved) else None
         return out
 
     def replay(self, words):
@@ -293,9 +324,9 @@ class Volte(object):
 
 
 def decode_decision(d):
-    """decision packet -> (next_state, predicted peak current J in A)."""
+    """decision packet -> (next_state, predicted peak current J of the chosen state in A)."""
     d = int(d)
-    return d & 0xF, val_from_raw(d >> 4)
+    return d & 0x1F, val_from_raw(d >> 5)
 
 
 def golden_engine_params(vol):

@@ -1,7 +1,7 @@
 // C-simulation / co-simulation testbench for volte_engine.
 // argv[1] = "full"  : closed-loop test on the detailed virtual motor (432 cases x 2 conditions),
 //                      fixed-point engine vs double-precision engine; writes golden vectors.
-// argv[1] = "quick" : 200 random states, bit-level decisions compared (used for co-simulation).
+// argv[1] = "quick" : 200 random states, both fault types, decisions compared (used for co-simulation).
 // argv[2] = output directory for golden vectors (optional)
 #include "../src/volte_engine.h"
 #include "../../model/cases.hpp"
@@ -25,10 +25,10 @@ static volte_hw::EngParams<double> makeParams(double w, double Ts) {
 }
 
 static int callHw(const volte_hw::EngParams<double>& P, const volte_hw::EngState<double>& x, int applied, double* j) {
-    ap_uint<4> nx; val_t jb;
-    volte_engine(val_t(x.ia), val_t(x.ib), val_t(x.ic), coef_t(x.c), coef_t(x.s), val_t(x.vdc), ap_uint<4>(applied),
+    ap_uint<5> nx; val_t jb;
+    volte_engine(val_t(x.ia), val_t(x.ib), val_t(x.ic), coef_t(x.c), coef_t(x.s), val_t(x.vdc), ap_uint<5>(applied),
                  gain_t(P.kL), gain_t(P.kLR), val_t(P.Ich), val_t(P.ewl), gain_t(P.kC), coef_t(P.cr), coef_t(P.sr),
-                 val_t(P.vlim), val_t(P.hyst), &nx, &jb);
+                 val_t(P.vlim), val_t(P.hyst), ap_uint<1>(P.fault), ap_uint<4>(P.relShift), &nx, &jb);
     if (j) *j = jb.to_double();
     return (int)nx;
 }
@@ -51,10 +51,11 @@ int main(int argc, char** argv) {
         for (int t = 0; t < n; ++t) {
             double w = rpm2w(30000 + 15000 * (t % 3), 4);
             auto P = makeParams(w, Ts);
+            P.fault = t % 2;
             double th = U(rng) * PI, id = -400 + 400 * U(rng), iq = 500 * U(rng);
             State m{id, iq, th, 800 + 60 * U(rng)};
             auto x = toEng(m);
-            int app = t % 9;
+            int app = t % volte_hw::numStates(P.fault);
             double jd, jh;
             int d = volte_hw::decide<double, VOLTE_NSUB>(P, x, app, &jd);
             int h = callHw(P, x, app, &jh);

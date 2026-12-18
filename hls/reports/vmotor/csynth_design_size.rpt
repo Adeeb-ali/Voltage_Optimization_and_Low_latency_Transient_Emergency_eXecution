@@ -1,0 +1,69 @@
+================================================================
+== Design Size Report
+================================================================
+
+* Total Instructions per Compilation Phase
++---------------+----------------------------+--------------+----------------------------------------------------------------------------------------+
+| Phase         | Step                       | Instructions | Description                                                                            |
++---------------+----------------------------+--------------+----------------------------------------------------------------------------------------+
+| Compile/Link  |                            | 8,840        | After all functions are compiled and linked into a single design                       |
+|               |                            |              |                                                                                        |
+| Unroll/Inline |                            |              | After user unroll and inline pragmas are applied                                       |
+|               | (1) unroll                 | 2,922        | user unroll pragmas are applied                                                        |
+|               | (2) simplification         | 2,282        | simplification of applied user unroll pragmas                                          |
+|               | (3) inline                 | 2,236        | user inline pragmas are applied                                                        |
+|               | (4) simplification         | 2,024        | simplification of applied user inline pragmas                                          |
+|               |                            |              |                                                                                        |
+| Array/Struct  |                            |              | After user array partition and struct aggregate/disaggregate pragmas are applied       |
+|               | (1) array partition        | 2,036        | user array partition pragmas are applied                                               |
+|               | (2) simplification         | 2,015        | simplification of applied user array partition & struct aggregate/disaggregate pragmas |
+|               | (3) aggregate/disaggregate | 2,015        | user struct aggregate/disaggregate pragmas are applied                                 |
+|               | (4) array reshape          | 2,015        | apply array reshape pragmas                                                            |
+|               | (5) access patterns        | 2,031        | array access pattern optmizations                                                      |
+|               |                            |              |                                                                                        |
+| Performance   |                            |              | After transformations are applied to meet performance pragma targets                   |
+|               | (1) loop simplification    | 1,873        | loop and instruction simplification                                                    |
+|               | (2) parallelization        | 1,821        | loops are unrolled or pipelined to meet performance targets                            |
+|               | (3) array partition        | 2,200        | arrays are partitioned to meet performance targets                                     |
+|               | (4) simplification         | 2,060        | simplification of design after performance transformations                             |
+|               |                            |              |                                                                                        |
+| HW Transforms |                            |              | After hardware transfomations                                                          |
+|               | (1) lowering               | 2,154        | initial conversion to HW specific instructions                                         |
+|               | (2) optimizations          | 2,072        | high level synthesis optimizations                                                     |
++---------------+----------------------------+--------------+----------------------------------------------------------------------------------------+
+
+* Instructions per Function for each Compilation Phase
++------------------------+---------------------+-----------------+-----------------+-----------------+-----------------+-----------------+
+| Function               | Location            | Compile/Link    | Unroll/Inline   | Array/Struct    | Performance     | HW Transforms   |
++------------------------+---------------------+-----------------+-----------------+-----------------+-----------------+-----------------+
+| + volte_vmotor         | volte_vmotor.cpp:46 | 8,840           | 2,024           | 2,031           | 2,060           | 2,072           |
+|  + toAbc<float>        | vmotor_core.hpp:50  |   136 (2 calls) |    66 (2 calls) |    66 (2 calls) |    78 (2 calls) |    86 (2 calls) |
+|     phaseCS<float>     | vmotor_core.hpp:24  |    54 (2 calls) |                 |                 |                 |                 |
+|    vabs<float>         | vmotor_core.hpp:19  |    14 (2 calls) |                 |                 |                 |                 |
+|    pack_state          | engine_hw.hpp:77    |   758           |                 |                 |                 |                 |
+|    engine_exchange     | volte_vmotor.cpp:26 |    46 (2 calls) |                 |                 |                 |                 |
+|    fbits               | volte_vmotor.cpp:41 |    78 (3 calls) |                 |                 |                 |                 |
+|  + step<float>         | vmotor_core.hpp:167 | 1,956           | 1,210           | 1,209           | 1,284           | 1,213           |
+|   + toAbc<float>       | vmotor_core.hpp:50  |   204 (3 calls) |    99 (3 calls) |    99 (3 calls) |   117 (3 calls) |   129 (3 calls) |
+|      phaseCS<float>    | vmotor_core.hpp:24  |    81 (3 calls) |                 |                 |                 |                 |
+|   + resolve<float>     | vmotor_core.hpp:96  | 1,046           |   625           |   631           |   724           |   686           |
+|    + deriv<float>      | vmotor_core.hpp:63  |   348 (2 calls) |   250 (2 calls) |   252 (2 calls) |   210 (2 calls) |   190 (2 calls) |
+|       harmonics<float> | vmotor_core.hpp:35  |    70 (2 calls) |    62 (2 calls) |    62 (2 calls) |    62 (2 calls) |    64 (2 calls) |
+|    + dik<float>        | vmotor_core.hpp:84  |   130 (2 calls) |    70 (2 calls) |    70 (2 calls) |    60 (2 calls) |    62 (2 calls) |
+|       phaseCS<float>   | vmotor_core.hpp:24  |    54 (2 calls) |                 |                 |                 |                 |
+|      harmonics<float>  | vmotor_core.hpp:35  |    35           |    31           |    31           |    31           |    32           |
+|      phaseCS<float>    | vmotor_core.hpp:24  |    54 (2 calls) |                 |                 |                 |                 |
+|   + deriv<float>       | vmotor_core.hpp:63  |   348 (2 calls) |   250 (2 calls) |   252 (2 calls) |   210 (2 calls) |   190 (2 calls) |
+|      harmonics<float>  | vmotor_core.hpp:35  |    70 (2 calls) |    62 (2 calls) |    62 (2 calls) |    62 (2 calls) |    64 (2 calls) |
+|     rotate<float>      | vmotor_core.hpp:160 |    28           |                 |                 |                 |                 |
+|     vabs<float>        | vmotor_core.hpp:19  |     7           |                 |                 |                 |                 |
++------------------------+---------------------+-----------------+-----------------+-----------------+-----------------+-----------------+
+
+* Design Size Message Settings
++---------------------------------------------+--------+------------------------------------------------------------------+
+| Message Setting                             | Value  | Description                                                      |
++---------------------------------------------+--------+------------------------------------------------------------------+
+| config_compile -design_size_maximum_warning | 100000 | Show a warning when total design instructions exceeds this value |
++---------------------------------------------+--------+------------------------------------------------------------------+
+
+

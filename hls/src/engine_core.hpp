@@ -36,7 +36,21 @@ struct EngParams {
     T  hyst;   // A
     T  eps;    // zero-current threshold (A)
     int fault = 0;   // 0 top stuck ON, 1 top stuck OFF
+    int relShift = 0;   // leave the short only if the gain also beats J(short) / 2^relShift (0 = off)
 };
+
+template <class T>
+inline T shiftDown(T a, int n) { return a >> n; }
+inline double shiftDown(double a, int n) { return std::ldexp(a, -n); }
+
+// Margin a candidate must beat the short by: max(hysteresis, J(short) / 2^relShift).
+// relShift 9 = 0.195 % of the short's predicted peak (a shift, no multiplier).
+template <class T, class TC, class TK>
+inline T shortMargin(const EngParams<T, TC, TK>& P, T j0) {
+#pragma HLS INLINE
+    T rm = P.relShift ? shiftDown(j0, P.relShift) : T(0);
+    return rm > P.hyst ? rm : P.hyst;
+}
 
 template <class T, class TC = T>
 struct EngState {
@@ -70,8 +84,10 @@ inline T tmax(T a, T b) { return a > b ? a : b; }
 // depend on the switch state, so hardware computes them once and shares them by all
 // 9 candidates (and the compute-delay prediction). e = back-emf at the start of the
 // sub-step, (c, s) = angle at its end.
+// kx / kn / span: phases of the largest and smallest back-emf and their difference
+// (used when all three legs float).
 template <class T, class TC>
-struct AngleStep { T e[3]; TC c, s; };
+struct AngleStep { T e[3]; TC c, s; int kx, kn; T span; };
 
 template <class T, class TC, class TK>
 inline AngleStep<T, TC> angleStep(const EngParams<T, TC, TK>& P, TC c, TC s) {
@@ -86,6 +102,13 @@ inline AngleStep<T, TC> angleStep(const EngParams<T, TC, TK>& P, TC c, TC s) {
     a.e[2] = T(-(P.ewl * sc));
     a.c = TC(c * P.cr - s * P.sr);
     a.s = TC(s * P.cr + c * P.sr);
+    a.kx = 0; a.kn = 0;
+    for (int k = 1; k < 3; ++k) {
+#pragma HLS UNROLL
+        if (a.e[k] > a.e[a.kx]) a.kx = k;
+        if (a.e[k] < a.e[a.kn]) a.kn = k;
+    }
+    a.span = T(a.e[a.kx] - a.e[a.kn]);
     return a;
 }
 
@@ -111,36 +134,42 @@ inline void subStepA3(const EngParams<T, TC, TK>& P, EngState<T, TC>& x, int la,
         else if (i[k] < -P.eps) v[k] = x.vdc;        // top diode
         else { v[k] = ZERO; fl[k] = true; }
     }
+    // The three-floating and two-floating cases exclude each other, so both are worked out
+    // from the initial leg voltages side by side and merged (shorter hardware path).
+    const int n0 = (int)fl[0] + (int)fl[1] + (int)fl[2];
     // all three legs floating: the pair with the largest back-emf difference conducts
     // once that difference exceeds the DC link
-    if (fl[0] && fl[1] && fl[2]) {
-        int kx = 0, kn = 0;
-        for (int k = 1; k < 3; ++k) {
-#pragma HLS UNROLL
-            if (e[k] > e[kx]) kx = k;
-            if (e[k] < e[kn]) kn = k;
-        }
-        if (e[kx] - e[kn] > x.vdc) { v[kx] = x.vdc; v[kn] = ZERO; fl[kx] = false; fl[kn] = false; }
-    }
+    const bool c3 = (n0 == 3) && (A.span > x.vdc);
     // two floating legs, leg j clamped: open circuit, currents zero
-    if ((int)fl[0] + (int)fl[1] + (int)fl[2] == 2) {
+    T v2[3] = {v[0], v[1], v[2]};
+    bool f2[3] = {fl[0], fl[1], fl[2]};
+    {
         int j = !fl[0] ? 0 : (!fl[1] ? 1 : 2);
         int p = j == 0 ? 1 : 0, q = j == 2 ? 1 : 2;   // the floating legs, p < q
         T vn = v[j] - e[j];
         T vpq = vn + e[p], vqq = vn + e[q];
         bool cp = (vpq > x.vdc) || (vpq < ZERO);
         bool cq = (vqq > x.vdc) || (vqq < ZERO);
-        if (cp) { v[p] = vpq > x.vdc ? x.vdc : ZERO; fl[p] = false; }
-        if (cq) { v[q] = vqq > x.vdc ? x.vdc : ZERO; fl[q] = false; }
-        if (!cp && !cq) { v[p] = vpq; v[q] = vqq; }
+        if (cp) { v2[p] = vpq > x.vdc ? x.vdc : ZERO; f2[p] = false; }
+        if (cq) { v2[q] = vqq > x.vdc ? x.vdc : ZERO; f2[q] = false; }
+        if (!cp && !cq) { v2[p] = vpq; v2[q] = vqq; }
+    }
+    for (int k = 0; k < 3; ++k) {
+#pragma HLS UNROLL
+        if (c3 && k == A.kx) { v[k] = x.vdc; fl[k] = false; }
+        else if (c3 && k == A.kn) { v[k] = ZERO; fl[k] = false; }
+        else if (n0 == 2) { v[k] = v2[k]; fl[k] = f2[k]; }
     }
     // exactly one floating leg k: required voltage (v_j+v_l)/2 + 1.5 e_k
+    // (at most one leg qualifies, so all three are checked on a copy, in parallel)
+    const T vs[3] = {v[0], v[1], v[2]};
+    const bool fs[3] = {fl[0], fl[1], fl[2]};
     for (int k = 0; k < 3; ++k) {
 #pragma HLS UNROLL
         int j = k == 0 ? 1 : 0, l = k == 2 ? 1 : 2;
-        bool only = fl[k] && !fl[j] && !fl[l];
+        bool only = fs[k] && !fs[j] && !fs[l];
         if (only) {
-            T vq = (v[j] + v[l]) * T(0.5) + e[k] * T(1.5);
+            T vq = (vs[j] + vs[l]) * T(0.5) + e[k] * T(1.5);
             if (vq > x.vdc) { v[k] = x.vdc; fl[k] = false; }
             else if (vq < ZERO) { v[k] = ZERO; fl[k] = false; }
             else v[k] = vq;
@@ -246,7 +275,7 @@ inline int decide(const EngParams<T, TC, TK>& P, EngState<T, TC> x, int applied,
         if (!bad && (bst < 0 || j < best)) { best = j; bst = st; }
     }
     if (bst < 0) { bst = 0; best = j0; }
-    if (bst != 0 && !(best < j0 - P.hyst)) bst = 0;
+    if (bst != 0 && !(best < j0 - shortMargin(P, j0))) bst = 0;
     if (jbest) *jbest = best;
     return bst;
 }

@@ -4,7 +4,7 @@
 
 void volte_engine_axis(hls::stream<st_pkt_t>& st_in, hls::stream<dec_pkt_t>& dec_out,
                        gain_t kL, gain_t kLR, val_t Ich, val_t ewl, gain_t kC, coef_t cr, coef_t sr,
-                       val_t vlim, val_t hyst) {
+                       val_t vlim, val_t hyst, ap_uint<1> fault, ap_uint<4> relsh) {
 #pragma HLS INTERFACE mode=axis port=st_in
 #pragma HLS INTERFACE mode=axis port=dec_out
 #pragma HLS INTERFACE mode=s_axilite port=kL bundle=ctrl
@@ -16,16 +16,15 @@ void volte_engine_axis(hls::stream<st_pkt_t>& st_in, hls::stream<dec_pkt_t>& dec
 #pragma HLS INTERFACE mode=s_axilite port=sr bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=vlim bundle=ctrl
 #pragma HLS INTERFACE mode=s_axilite port=hyst bundle=ctrl
+#pragma HLS INTERFACE mode=s_axilite port=fault bundle=ctrl
+#pragma HLS INTERFACE mode=s_axilite port=relsh bundle=ctrl
 #pragma HLS INTERFACE mode=ap_ctrl_none port=return
     volte_hw::EngParams<val_t, coef_t, gain_t> P;
     P.kL = kL; P.kLR = kLR; P.Ich = Ich; P.ewl = ewl; P.kC = kC; P.cr = cr; P.sr = sr;
-    P.vlim = vlim; P.hyst = hyst; P.eps = val_t(0.5);
-    volte_hw::EngState<val_t, coef_t> x; ap_uint<4> applied;
+    P.vlim = vlim; P.hyst = hyst; P.eps = val_t(0.5); P.fault = fault; P.relShift = relsh;
+    volte_hw::EngState<val_t, coef_t> x; leg_state_t applied;
     unpack_state(st_in.read(), x, applied);
-    ap_uint<4> nx; val_t jb;
+    leg_state_t nx; val_t jb;
     engine_decide(P, x, applied, &nx, &jb);
-    dec_pkt_t d = 0;
-    d.range(3, 0) = nx;
-    d.range(28, 4) = jb.range(24, 0);
-    dec_out.write(d);
+    dec_out.write(pack_decision(nx, jb));
 }

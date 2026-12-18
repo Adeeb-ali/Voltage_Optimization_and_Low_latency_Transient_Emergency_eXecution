@@ -11,9 +11,10 @@
 void volte_vmotor(hls::stream<st_pkt_t>&, hls::stream<dec_pkt_t>&, ap_uint<32>*,
                   float, float, float, float, float, float, float, float, float, float, float, float, float, float,
                   float, float, float, float, float, int, int, int, int, int, int, int, int,
+                  int, float, float, float, float, int, float, int, int,
                   float*, float*, float*, int*);
 void volte_engine_axis(hls::stream<st_pkt_t>&, hls::stream<dec_pkt_t>&, gain_t, gain_t, val_t, val_t, gain_t,
-                       coef_t, coef_t, val_t, val_t);
+                       coef_t, coef_t, val_t, val_t, ap_uint<1>, ap_uint<4>);
 void tb_engine_service(hls::stream<st_pkt_t>&, hls::stream<dec_pkt_t>&) {}   // decisions are pre-loaded
 
 int main() {
@@ -27,18 +28,18 @@ int main() {
     for (int v = 0; v < NV; ++v) {
         double th = U(rng) * 3.14159265, ia = 300 * U(rng), ib = 300 * U(rng);
         st_pkt_t p = pack_state(val_t(ia), val_t(ib), val_t(-ia - ib), coef_t(std::cos(th)), coef_t(std::sin(th)),
-                                val_t(800 + 60 * U(rng)), ap_uint<4>(v % 9));
+                                val_t(800 + 60 * U(rng)), leg_state_t(v % 9));
         sent[v] = p;
         for (int k = 0; k < 5; ++k) gmem[5 * v + k] = p.range(32 * k + 31, 32 * k);
         hls::stream<st_pkt_t> s1; hls::stream<dec_pkt_t> d1; s1.write(p);
         volte_engine_axis(s1, d1, gain_t(h / L), gain_t(h * 5e-3 / L), val_t(psi / L), val_t(w * psi), gain_t(h / 150e-6),
-                          coef_t(std::cos(w * h)), coef_t(std::sin(w * h)), val_t(870.0), val_t(1.0));
+                          coef_t(std::cos(w * h)), coef_t(std::sin(w * h)), val_t(870.0), val_t(1.0), ap_uint<1>(0), ap_uint<4>(0));
         expect[v] = d1.read();
         dec.write(expect[v]);
     }
     float pk, vmx, ipk; int nd;
     volte_vmotor(st, dec, gmem.data(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                 2, 0, 0, 0, 0, 0, NV, 0, &pk, &vmx, &ipk, &nd);
+                 2, 0, 0, 0, 0, 0, NV, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, &pk, &vmx, &ipk, &nd);
     int bad = 0;
     for (int v = 0; v < NV; ++v) {
         if (st.empty() || st.read() != sent[v]) ++bad;
