@@ -223,10 +223,11 @@ w("tries every two-period sequence of the 9 states, then simulates the real shor
 w("| Condition | Ceiling, 100 µs | Ceiling, 250 µs | Engine (board) | Engine / ceiling |\n|---|---|---|---|---|")
 for c in conds:
     w("| %s | %.2f %% | %s | %.2f %% | %.1f %% |" % (c, C100[c], ("%.2f %%" % C250[c]) if c in C250 else "running", ON[c]["cut"], ratio[c]))
-w("\n**No controller tested reaches 25 %% in any condition.** The ceiling is %.2f – %.2f %%. For nominal, a 250 µs window adds only %.2f points"
-  % (mn(C100.values()), mx(C100.values()), C250["nominal"] - C100["nominal"]))
-w("(%.2f %%); the 250 µs pass for the other conditions was still running when this was written. The engine reaches %.1f – %.1f %% of the ceiling; the largest gap is `hot_magnets` (%.1f points)."
-  % (C250["nominal"], mn(ratio.values()), mx(ratio.values()), C100["hot_magnets"] - ON["hot_magnets"]["cut"]))
+g250 = [C250[c] - C100[c] for c in C250]
+w("\n**No controller tested reaches 25 %% in any condition.** The ceiling is %.2f – %.2f %% with a 100 µs window. A 250 µs window"
+  % (mn(C100.values()), mx(C100.values())))
+w("adds only %.2f – %.2f points (highest %.2f %%). The engine reaches %.1f – %.1f %% of the 100 µs ceiling; the largest gap is `hot_magnets` (%.1f points)."
+  % (mn(g250), mx(g250), mx(C250.values()), mn(ratio.values()), mx(ratio.values()), C100["hot_magnets"] - ON["hot_magnets"]["cut"]))
 w("The `engine` rows inside `headroom_all.txt` use nominal motor values and no angle error, so compare the ceiling with the board column above.\n")
 
 w("## 9. Why the brief's 25 % does not carry over: the best fixed pattern\n")

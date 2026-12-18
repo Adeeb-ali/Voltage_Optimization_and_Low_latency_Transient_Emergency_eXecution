@@ -272,13 +272,13 @@ tries every two-period sequence of the 9 states, then simulates the real short u
 | hot_magnets | 24.26 % | 24.32 % | 22.92 % | 94.5 % |
 | L_minus20 | 23.86 % | 23.92 % | 22.88 % | 95.9 % |
 | hot_and_L | 24.02 % | 24.07 % | 23.39 % | 97.4 % |
-| unusual_currents | 24.01 % | running | 23.37 % | 97.3 % |
-| angle_error_3deg | 23.98 % | running | 23.15 % | 96.5 % |
-| unbalanced | 23.59 % | running | 22.91 % | 97.1 % |
-| combined | 24.14 % | running | 23.33 % | 96.7 % |
+| unusual_currents | 24.01 % | 24.28 % | 23.37 % | 97.3 % |
+| angle_error_3deg | 23.98 % | 24.05 % | 23.15 % | 96.5 % |
+| unbalanced | 23.59 % | 23.69 % | 22.91 % | 97.1 % |
+| combined | 24.14 % | 24.25 % | 23.33 % | 96.7 % |
 
-**No controller tested reaches 25 % in any condition.** The ceiling is 23.59 – 24.26 %. For nominal, a 250 µs window adds only 0.07 points
-(24.05 %); the 250 µs pass for the other conditions was still running when this was written. The engine reaches 94.5 – 97.4 % of the ceiling; the largest gap is `hot_magnets` (1.3 points).
+**No controller tested reaches 25 % in any condition.** The ceiling is 23.59 – 24.26 % with a 100 µs window. A 250 µs window
+adds only 0.05 – 0.27 points (highest 24.32 %). The engine reaches 94.5 – 97.4 % of the 100 µs ceiling; the largest gap is `hot_magnets` (1.3 points).
 The `engine` rows inside `headroom_all.txt` use nominal motor values and no angle error, so compare the ceiling with the board column above.
 
 ## 11. Why the brief's 25 % does not carry over: the best fixed pattern

@@ -60,3 +60,23 @@ headroom: tmax 250 us, Ts 1 us, Vdc limit 870 V
   best open loop (6561, per case) cut  14.21 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.51 % lower
   engine                     cut  20.73 % | worse  15 (max 0.98 %) | max Vdc  870.0 V | vs table   8.50 % lower
   roll2                      cut  24.07 % | worse   3 (max 0.04 %) | max Vdc  870.0 V | vs table  12.27 % lower
+[unusual_currents] 432 cases, 1025 s
+  stored table (32 opt.)     cut  11.69 % | worse  25 (max 9.61 %) | max Vdc  909.7 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  13.01 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   1.32 % lower
+  engine                     cut  23.50 % | worse  19 (max 0.28 %) | max Vdc  870.0 V | vs table  13.73 % lower
+  roll2                      cut  24.28 % | worse   6 (max 0.04 %) | max Vdc  870.0 V | vs table  14.63 % lower
+[angle_error_3deg] 432 cases, 1013 s
+  stored table (32 opt.)     cut  12.72 % | worse   8 (max 1.05 %) | max Vdc  893.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.94 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.25 % lower
+  engine                     cut  23.27 % | worse   7 (max 0.23 %) | max Vdc  870.0 V | vs table  12.39 % lower
+  roll2                      cut  24.05 % | worse   3 (max 0.07 %) | max Vdc  870.0 V | vs table  13.30 % lower
+[unbalanced] 432 cases, 1059 s
+  stored table (32 opt.)     cut  12.51 % | worse   9 (max 1.25 %) | max Vdc  893.3 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.75 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.27 % lower
+  engine                     cut  22.73 % | worse  18 (max 0.27 %) | max Vdc  870.0 V | vs table  11.98 % lower
+  roll2                      cut  23.69 % | worse   4 (max 0.06 %) | max Vdc  870.0 V | vs table  13.09 % lower
+[combined] 432 cases, 1022 s
+  stored table (32 opt.)     cut  13.37 % | worse  17 (max 4.02 %) | max Vdc  889.6 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  14.01 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.69 % lower
+  engine                     cut  23.45 % | worse  12 (max 0.39 %) | max Vdc  870.0 V | vs table  12.11 % lower
+  roll2                      cut  24.25 % | worse   3 (max 0.05 %) | max Vdc  870.0 V | vs table  13.05 % lower
