@@ -6,12 +6,17 @@ When one inverter switch fails (phase-A top switch stuck ON), VOLTE takes over t
 
 The whole test system runs on one chip: a detailed **virtual motor + fault injector**, the **VOLTE engine**, and a **hardware latency monitor**, connected by direct wires. The ARM core only configures the run and reads results from Jupyter.
 
-> **Headline board results (PYNQ-Z2, 100 MHz, 3,456 faults):**
-> - Peak demagnetising current cut by **22.9–23.5 %** compared with shorting immediately, in every motor condition.
+> **Headline board results (PYNQ-Z2, 100 MHz, optimisation build, 432 faults × 8 motor conditions per test):**
+> - Peak demagnetising current cut by **22.9–23.4 %** compared with shorting immediately, in every motor condition.
 > - That is **11.2–13.5 % lower than the best stored table**, which beats the 10 % target that decides whether an FPGA is justified.
-> - Engine decision latency is **82 clock cycles = 0.82 µs**, against a 1 µs budget.
-> - DC link never above **870 V** (limit 900 V).
-> - The board matches the double-precision simulation, and replay decisions are **256/256 bit-exact** with the C++ model.
+> - Engine decision latency is **80 clock cycles = 0.80 µs** (stuck ON) and **89 cycles = 0.89 µs** (stuck OFF), against a 1 µs budget.
+> - **Three fault types** on the board: top switch stuck ON, top switch stuck OFF (37.5–39.5 % cut, never worse than shorting), and a phase-B current-sensor fault.
+> - The best controller found (perfect motor knowledge, unlimited time) reaches 23.6–24.3 %; the engine gets **94.5–97.4 %** of it.
+> - DC link never above **870 V** (limit 900 V). Timing met with **+0.512 ns** slack.
+> - Replay decisions are **256/256 bit-exact** with the C++ model.
+>
+> Full results, definitions, assumed motor values and reproduction steps: [`results/board_results_optimisation.md`](results/board_results_optimisation.md).
+> Terminal summary (before vs now): `python3 results/show_results.py`.
 
 ---
 

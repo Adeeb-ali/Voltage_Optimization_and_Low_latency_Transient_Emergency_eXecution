@@ -1,0 +1,52 @@
+headroom: tmax 100 us, Ts 1 us, Vdc limit 870 V
+[nominal] 432 cases, 396 s
+  stored table (32 opt.)     cut  12.71 % | worse   8 (max 0.90 %) | max Vdc  893.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.94 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.26 % lower
+  engine                     cut  23.38 % | worse   7 (max 0.23 %) | max Vdc  870.0 V | vs table  12.52 % lower
+  roll2                      cut  23.98 % | worse   2 (max 0.07 %) | max Vdc  870.0 V | vs table  13.22 % lower
+[hot_magnets] 432 cases, 393 s
+  stored table (32 opt.)     cut  13.64 % | worse  12 (max 2.72 %) | max Vdc  892.5 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  14.02 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.42 % lower
+  engine                     cut  21.76 % | worse  25 (max 1.57 %) | max Vdc  870.0 V | vs table   9.86 % lower
+  roll2                      cut  24.26 % | worse   1 (max 0.03 %) | max Vdc  870.0 V | vs table  12.65 % lower
+[L_minus20] 432 cases, 409 s
+  stored table (32 opt.)     cut  12.37 % | worse  22 (max 4.48 %) | max Vdc  891.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  13.08 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.78 % lower
+  engine                     cut  19.97 % | worse  23 (max 3.26 %) | max Vdc  870.0 V | vs table   8.99 % lower
+  roll2                      cut  23.86 % | worse   2 (max 0.06 %) | max Vdc  870.0 V | vs table  13.35 % lower
+[hot_and_L] 432 cases, 420 s
+  stored table (32 opt.)     cut  13.75 % | worse  14 (max 2.32 %) | max Vdc  890.2 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  14.21 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.51 % lower
+  engine                     cut  21.78 % | worse  12 (max 0.91 %) | max Vdc  870.0 V | vs table   9.65 % lower
+  roll2                      cut  24.02 % | worse   3 (max 0.04 %) | max Vdc  870.0 V | vs table  12.21 % lower
+[unusual_currents] 432 cases, 435 s
+  stored table (32 opt.)     cut  11.69 % | worse  25 (max 9.61 %) | max Vdc  909.7 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  13.01 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   1.32 % lower
+  engine                     cut  23.38 % | worse  15 (max 0.28 %) | max Vdc  870.0 V | vs table  13.51 % lower
+  roll2                      cut  24.01 % | worse   6 (max 0.04 %) | max Vdc  870.0 V | vs table  14.23 % lower
+[angle_error_3deg] 432 cases, 491 s
+  stored table (32 opt.)     cut  12.72 % | worse   8 (max 1.05 %) | max Vdc  893.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.94 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.25 % lower
+  engine                     cut  23.38 % | worse   7 (max 0.23 %) | max Vdc  870.0 V | vs table  12.51 % lower
+  roll2                      cut  23.98 % | worse   2 (max 0.07 %) | max Vdc  870.0 V | vs table  13.21 % lower
+[unbalanced] 432 cases, 545 s
+  stored table (32 opt.)     cut  12.51 % | worse   9 (max 1.25 %) | max Vdc  893.3 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.75 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.27 % lower
+  engine                     cut  22.92 % | worse  15 (max 0.27 %) | max Vdc  870.0 V | vs table  12.20 % lower
+  roll2                      cut  23.59 % | worse   1 (max 0.06 %) | max Vdc  870.0 V | vs table  12.98 % lower
+[combined] 432 cases, 473 s
+  stored table (32 opt.)     cut  13.37 % | worse  17 (max 4.02 %) | max Vdc  889.6 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  14.01 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.69 % lower
+  engine                     cut  23.49 % | worse  11 (max 0.19 %) | max Vdc  870.0 V | vs table  12.12 % lower
+  roll2                      cut  24.14 % | worse   2 (max 0.05 %) | max Vdc  870.0 V | vs table  12.90 % lower
+headroom: tmax 250 us, Ts 1 us, Vdc limit 870 V
+[nominal] 432 cases, 1051 s
+  stored table (32 opt.)     cut  12.71 % | worse   8 (max 0.90 %) | max Vdc  893.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.94 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.26 % lower
+  engine                     cut  23.27 % | worse   7 (max 0.23 %) | max Vdc  870.0 V | vs table  12.40 % lower
+  roll2                      cut  24.05 % | worse   3 (max 0.07 %) | max Vdc  870.0 V | vs table  13.31 % lower
+[hot_magnets] 432 cases, 1014 s
+  stored table (32 opt.)     cut  13.64 % | worse  12 (max 2.72 %) | max Vdc  892.5 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  14.02 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.42 % lower
+  engine                     cut  21.24 % | worse  28 (max 1.57 %) | max Vdc  870.0 V | vs table   9.33 % lower
+  roll2                      cut  24.32 % | worse   2 (max 0.03 %) | max Vdc  870.0 V | vs table  12.74 % lower
