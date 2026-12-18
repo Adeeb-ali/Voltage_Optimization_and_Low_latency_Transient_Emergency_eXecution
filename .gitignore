@@ -38,3 +38,6 @@ __pycache__/
 *.swp
 .DS_Store
 hls/ip_repo_opt/
+
+# GUI Vivado project for the optimisation build (regenerable, ~400 MB)
+vivado/volte_opt/
