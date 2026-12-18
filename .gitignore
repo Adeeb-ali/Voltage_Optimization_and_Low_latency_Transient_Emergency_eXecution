@@ -20,6 +20,7 @@ model/oracle
 model/study
 model/mpc_eval
 model/export_cases
+model/headroom
 results/*.bin
 
 # Python / Jupyter
