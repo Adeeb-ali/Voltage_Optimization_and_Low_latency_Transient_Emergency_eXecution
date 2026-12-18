@@ -32,6 +32,11 @@ set_property -dict [list CONFIG.C_ALL_OUTPUTS {1} CONFIG.C_GPIO_WIDTH {1}] $gclr
 
 set sc_ctl [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect sc_ctrl]
 set_property -dict [list CONFIG.NUM_SI {1} CONFIG.NUM_MI {4}] $sc_ctl
+# fully registered AXI-Lite slices in front of the two HLS cores: the old worst path was
+# SmartConnect -> engine control register (93 % routing), this cuts it in two
+foreach rs {rs_vmotor rs_engine} {
+  create_bd_cell -type ip -vlnv xilinx.com:ip:axi_register_slice $rs
+}
 set sc_mem [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect sc_mem]
 set_property -dict [list CONFIG.NUM_SI {1} CONFIG.NUM_MI {1}] $sc_mem
 
@@ -40,16 +45,23 @@ set clk [get_bd_pins ps7/FCLK_CLK0]
 connect_bd_net $clk [get_bd_pins ps7/M_AXI_GP0_ACLK] [get_bd_pins ps7/S_AXI_HP0_ACLK] \
   [get_bd_pins rst_100/slowest_sync_clk] [get_bd_pins volte_vmotor_0/ap_clk] [get_bd_pins volte_engine_0/ap_clk] \
   [get_bd_pins latmon_0/aclk] [get_bd_pins gpio_latency/s_axi_aclk] [get_bd_pins gpio_clear/s_axi_aclk] \
-  [get_bd_pins sc_ctrl/aclk] [get_bd_pins sc_mem/aclk]
+  [get_bd_pins sc_ctrl/aclk] [get_bd_pins sc_mem/aclk] [get_bd_pins rs_vmotor/aclk] [get_bd_pins rs_engine/aclk]
 connect_bd_net [get_bd_pins ps7/FCLK_RESET0_N] [get_bd_pins rst_100/ext_reset_in]
 connect_bd_net [get_bd_pins rst_100/peripheral_aresetn] [get_bd_pins volte_vmotor_0/ap_rst_n] \
   [get_bd_pins volte_engine_0/ap_rst_n] [get_bd_pins latmon_0/aresetn] [get_bd_pins gpio_latency/s_axi_aresetn] \
-  [get_bd_pins gpio_clear/s_axi_aresetn] [get_bd_pins sc_ctrl/aresetn] [get_bd_pins sc_mem/aresetn]
+  [get_bd_pins gpio_clear/s_axi_aresetn] [get_bd_pins sc_ctrl/aresetn] [get_bd_pins sc_mem/aresetn] \
+  [get_bd_pins rs_vmotor/aresetn] [get_bd_pins rs_engine/aresetn]
 
 # control path (AXI-Lite)
 connect_bd_intf_net [get_bd_intf_pins ps7/M_AXI_GP0] [get_bd_intf_pins sc_ctrl/S00_AXI]
-connect_bd_intf_net [get_bd_intf_pins sc_ctrl/M00_AXI] [get_bd_intf_pins volte_vmotor_0/s_axi_ctrl]
-connect_bd_intf_net [get_bd_intf_pins sc_ctrl/M01_AXI] [get_bd_intf_pins volte_engine_0/s_axi_ctrl]
+connect_bd_intf_net [get_bd_intf_pins sc_ctrl/M00_AXI] [get_bd_intf_pins rs_vmotor/S_AXI]
+connect_bd_intf_net [get_bd_intf_pins rs_vmotor/M_AXI] [get_bd_intf_pins volte_vmotor_0/s_axi_ctrl]
+connect_bd_intf_net [get_bd_intf_pins sc_ctrl/M01_AXI] [get_bd_intf_pins rs_engine/S_AXI]
+connect_bd_intf_net [get_bd_intf_pins rs_engine/M_AXI] [get_bd_intf_pins volte_engine_0/s_axi_ctrl]
+# AXI-Lite slices (set after connecting, so the values are not re-propagated)
+foreach rs {rs_vmotor rs_engine} {
+  set_property -dict [list CONFIG.PROTOCOL {AXI4LITE} CONFIG.MAX_BURST_LENGTH {1}] [get_bd_cells $rs]
+}
 connect_bd_intf_net [get_bd_intf_pins sc_ctrl/M02_AXI] [get_bd_intf_pins gpio_latency/S_AXI]
 connect_bd_intf_net [get_bd_intf_pins sc_ctrl/M03_AXI] [get_bd_intf_pins gpio_clear/S_AXI]
 # memory path
