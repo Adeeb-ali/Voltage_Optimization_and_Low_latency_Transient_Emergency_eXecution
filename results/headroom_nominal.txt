@@ -1,0 +1,16 @@
+headroom: tmax 100 us, Ts 1 us, Vdc limit 870 V
+[nominal] 432 cases, 473 s
+  stored table (32 opt.)     cut  12.71 % | worse   8 (max 0.90 %) | max Vdc  893.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.94 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.26 % lower
+  engine                     cut  23.38 % | worse   7 (max 0.23 %) | max Vdc  870.0 V | vs table  12.52 % lower
+  look3                      cut  23.49 % | worse   3 (max 0.07 %) | max Vdc  870.0 V | vs table  12.69 % lower
+  look4                      cut  23.50 % | worse   2 (max 0.07 %) | max Vdc  870.0 V | vs table  12.71 % lower
+  roll2                      cut  23.98 % | worse   2 (max 0.07 %) | max Vdc  870.0 V | vs table  13.22 % lower
+headroom: tmax 250 us, Ts 1 us, Vdc limit 870 V
+[nominal] 432 cases, 1145 s
+  stored table (32 opt.)     cut  12.71 % | worse   8 (max 0.90 %) | max Vdc  893.4 V | vs table   0.00 % lower
+  best open loop (6561, per case) cut  12.94 % | worse   0 (max 0.00 %) | max Vdc    0.0 V | vs table   0.26 % lower
+  engine                     cut  23.27 % | worse   7 (max 0.23 %) | max Vdc  870.0 V | vs table  12.40 % lower
+  look2                      cut  23.31 % | worse   5 (max 0.07 %) | max Vdc  870.0 V | vs table  12.48 % lower
+  roll1                      cut  23.97 % | worse   3 (max 0.07 %) | max Vdc  870.0 V | vs table  13.20 % lower
+  roll2                      cut  24.05 % | worse   3 (max 0.07 %) | max Vdc  870.0 V | vs table  13.31 % lower
