@@ -64,6 +64,18 @@ static volte_hw::EngParams<double> makeP(double w, double R, double C, double L,
 Decider engineDecider(const Case& k, const MotorParams& E) {
     double L0 = 38e-6 * envd("ENGL", 1.0), psi0 = 0.024 * envd("ENGPSI", 1.0);
     auto P = makeP(k.w, E.R, E.C, L0, psi0);
+    if (std::getenv("HWROBUST")) {   // the shared reference volte_hw::decideRobust (what the IP implements)
+        volte_hw::RobustParams<double> R; R.nmod = (int)envd("HWROBUST", 3);
+        auto P1 = makeP(k.w, E.R, E.C, L0 * envd("RL", 0.8), psi0);
+        auto P2 = makeP(k.w, E.R, E.C, L0, psi0 * envd("RP", 0.9));
+        R.Ich1 = P1.Ich; R.aL = P1.kL / P.kL;
+        R.Ich2 = P2.Ich; R.kd2 = P.kL * (P2.ewl - P.ewl);
+        return [P, R](const State& s, int applied) {
+            double ia[3]; dq_to_abc(s.id, s.iq, s.theta, ia);
+            volte_hw::EngState<double> xs{ia[0], ia[1], ia[2], std::cos(s.theta), std::sin(s.theta), s.vdc};
+            return volte_hw::decideRobust<double, 2>(P, R, xs, applied);
+        };
+    }
     if (std::getenv("ROBUST")) {
         // robust: each candidate scored under M models; regret_m = J_m(st) - J_m(short);
         // pick the state with the smallest worst-case regret (must be < -margin under every model)
@@ -74,8 +86,8 @@ Decider engineDecider(const Case& k, const MotorParams& E) {
         if (mode == 2) { Ps.clear(); for (double a : Ls) Ps.push_back(makeP(k.w, E.R, E.C, L0 * a, psi0)); }
         if (mode == 4) { Ps.clear(); Ps.push_back(makeP(k.w, E.R, E.C, L0, psi0)); Ps.push_back(makeP(k.w, E.R, E.C, L0 * Ls[1], psi0 * Ps_[1])); }
         if (mode == 3) { Ps.clear(); Ps.push_back(makeP(k.w, E.R, E.C, L0, psi0)); Ps.push_back(makeP(k.w, E.R, E.C, L0 * Ls[1], psi0)); Ps.push_back(makeP(k.w, E.R, E.C, L0, psi0 * Ps_[1])); }
-        bool hybrid = envd("HYB", 0) > 0; int delayNom = (int)envd("DELAYNOM", 0); bool candApprox = envd("CANDAPPROX", 0) > 0; int candApproxOnly = (int)envd("CAONLY", 0); bool clampOnly = envd("CLAMPONLY", 0) > 0;
-        return [Ps, hybrid, delayNom, candApprox, candApproxOnly, clampOnly](const State& s, int applied) {
+        bool hybrid = envd("HYB", 0) > 0; int delayNom = (int)envd("DELAYNOM", 0); bool candApprox = envd("CANDAPPROX", 0) > 0; int candApproxOnly = (int)envd("CAONLY", 0); bool clampOnly = envd("CLAMPONLY", 0) > 0; bool clampSet = envd("CLAMPSET", 0) > 0;
+        return [Ps, hybrid, delayNom, candApprox, candApproxOnly, clampOnly, clampSet](const State& s, int applied) {
             double J0n[9];
             double ia[3]; dq_to_abc(s.id, s.iq, s.theta, ia);
             double worst[9]; bool bad[9];
@@ -126,6 +138,7 @@ Decider engineDecider(const Case& k, const MotorParams& E) {
                 margin = std::max(margin, volte_hw::shortMargin(P, J[0]));
                 for (int q = 1; q < 9; ++q) worst[q] = std::max(worst[q], J[q] - J[0]);
             }
+            if (clampSet) for (int q = 0; q < 9; ++q) if (volte_hw::legB(q) == 2 || volte_hw::legC(q) == 2) bad[q] = true;
             int b = 0; double bv = -margin;
             if (hybrid) {   // best by the first (nominal) model among those every model accepts
                 double bj = 1e30;

@@ -5,6 +5,8 @@
 //       k x 5 us, chosen by rotor-angle sector, then the full upper short.
 // Both are tuned on the training angles (nominal motor) and evaluated on the test angles of
 // every condition with the exhaustive option matrices (results/oracle_<cond>_test.bin).
+// The VOLTE rows: the plain engine (margin off) and the robust engine (three models, margin J/1024),
+// both with the nominal motor values (not told when the true motor changes).
 // usage: literature [cond...]
 #include "study.hpp"
 #include "mpc.hpp"
@@ -73,7 +75,7 @@ int main(int argc, char** argv) {
         size_t N = cases.size();
 
         // VOLTE engine (hardware core, double precision, nominal motor values) on the same cases
-        std::vector<double> eng(N);
+        std::vector<double> eng(N), rob(N);
         #pragma omp parallel for schedule(dynamic)
         for (long c = 0; c < (long)N; ++c) {
             const Case& k = cases[c];
@@ -93,6 +95,17 @@ int main(int argc, char** argv) {
                 return volte_hw::decide<double, 2>(P, xs, a);
             };
             eng[c] = runLoop(Mt, k.w, k.x0, 1e-6, 100e-6, 0.05e-6, autoWindow(k.w, 101e-6), meas, dec).demag;
+            // robust engine (hls/src/engine_core.hpp decideRobust): models L x0.8 and psi x0.9, margin J/1024
+            volte_hw::EngParams<double> Pr = P; Pr.relShift = 10;
+            volte_hw::RobustParams<double> R; R.nmod = 3;
+            R.Ich1 = P.Ich / 0.8; R.aL = 1 / 0.8;
+            R.Ich2 = P.Ich * 0.9; R.kd2 = P.kL * (0.9 * P.ewl - P.ewl);
+            auto decR = [&](const State& s, int a) {
+                double ia[3]; dq_to_abc(s.id, s.iq, s.theta, ia);
+                volte_hw::EngState<double> xs{ia[0], ia[1], ia[2], std::cos(s.theta), std::sin(s.theta), s.vdc};
+                return volte_hw::decideRobust<double, 2>(Pr, R, xs, a);
+            };
+            rob[c] = runLoop(Mt, k.w, k.x0, 1e-6, 100e-6, 0.05e-6, autoWindow(k.w, 101e-6), meas, decR).demag;
         }
         double sumE = 0; for (double v : eng) sumE += v;
 
@@ -110,6 +123,9 @@ int main(int argc, char** argv) {
         { double cut = 0; int worse = 0;
           for (size_t c = 0; c < N; ++c) { double s = M.demag[c * M.O]; cut += (s - eng[c]) / s; if (eng[c] > s * 1.0001) ++worse; }
           std::printf("%-18s %-26s %7.2f%% %7d %8d %16s\n", cn.c_str(), "VOLTE engine", 100 * cut / N, worse, 0, "-"); }
+        { double cut = 0, sum = 0; int worse = 0;
+          for (size_t c = 0; c < N; ++c) { double s = M.demag[c * M.O]; cut += (s - rob[c]) / s; sum += rob[c]; if (rob[c] > s * 1.0001) ++worse; }
+          std::printf("%-18s %-26s %7.2f%% %7d %8d %16.2f%%\n", cn.c_str(), "VOLTE robust engine", 100 * cut / N, worse, 0, 100 * (sum - sumE) / sum); }
         row("short now", [](size_t) { return 0; });
         row("all off (freewheel 20 us)", [](size_t) { return prefixOption(OFF, 4); });
         row("speed threshold (2025)", [&](size_t c) { return prefixOption(OFF, kSpeed[speedIdx(cases[c].rpm)]); });

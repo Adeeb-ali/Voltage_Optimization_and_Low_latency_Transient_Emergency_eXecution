@@ -280,4 +280,118 @@ inline int decide(const EngParams<T, TC, TK>& P, EngState<T, TC> x, int applied,
     return bst;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Robust decision (stuck-ON fault): every candidate is scored under up to three motor models
+//   model 0: the nominal values in EngParams
+//   model 1: inductance low   (Ich1, aL; same flux, so the same back-emf)
+//   model 2: magnet flux low  (Ich2, kd2; same inductance)
+// regret_m(st) = J_m(st) - J_m(short). The engine leaves the short only for a state whose
+// regret is below -margin under every model and whose DC link stays below vlim under every
+// model; among those it takes the lowest nominal J. nmod = 1 is the plain engine.
+//
+// With the robust check on, only the four states whose legs are all clamped (0, 1, 3, 4) are
+// candidates: the OFF-leg states add nothing to the stuck-ON cut (model/worstcase.cpp), and for
+// clamped legs the extra models follow from the nominal prediction by a linear step:
+//   model 1 increment = aL x nominal increment                        (aL = kL1 / kL)
+//   model 2 increment = nominal increment + kd2 * sum_j s_k(theta_j)  (kd2 = kL * (ewl2 - ewl))
+// used for the compute-delay step and for the candidates.
+template <class T, class TC = T, class TK = T>
+struct RobustParams {
+    int nmod = 1;
+    T Ich1 = 0;    // model 1: psi / L1
+    TC aL = 1;     // model 1: kL1 / kL = L / L1
+    T Ich2 = 0;    // model 2: psi2 / L
+    T kd2 = 0;     // model 2: kL * (ewl2 - ewl) = kL * w * (psi2 - psi)
+};
+
+// s_k(theta) for the three phases summed over two sub-steps that start at angles (c0, s0) and
+// (c1, s1): S0 = s0 + s1, S1/2 = -S0/2 -/+ (sqrt(3)/2) (c0 + c1)
+template <class T, class TC>
+inline void sinSum2(TC c0, TC s0, TC c1, TC s1, T S[3]) {
+#pragma HLS INLINE
+    const TC K3c = TC(0.86602540378443864676);
+    T ss = T(s0) + T(s1), cs = T(c0) + T(c1);
+    T h = T(cs * K3c), m = T(ss * TC(0.5));
+    S[0] = ss; S[1] = T(-m - h); S[2] = T(-m + h);
+}
+
+template <class T, class TC>
+inline T demagOf(const EngState<T, TC>& x) {
+#pragma HLS INLINE
+    T ib = T((x.ib - x.ic) * TC(0.57735026918962576451));
+    return T(-(x.ia * x.c + ib * x.s));
+}
+
+// model m state from the nominal pair (x0 -> xn): x_m = xm0 + scale * (xn - x0) + corr
+template <class T, class TC>
+inline EngState<T, TC> scaledStep(const EngState<T, TC>& xm0, const EngState<T, TC>& x0, const EngState<T, TC>& xn,
+                                  TC a, bool useA, const T corr[3]) {
+#pragma HLS INLINE
+    EngState<T, TC> y = xm0;
+    T d[4] = {T(xn.ia - x0.ia), T(xn.ib - x0.ib), T(xn.ic - x0.ic), T(xn.vdc - x0.vdc)};
+    if (useA)
+        for (int k = 0; k < 4; ++k) {
+#pragma HLS UNROLL
+            d[k] = T(d[k] * a);
+        }
+    y.ia = T(xm0.ia + d[0] + corr[0]); y.ib = T(xm0.ib + d[1] + corr[1]); y.ic = T(xm0.ic + d[2] + corr[2]);
+    y.vdc = T(xm0.vdc + d[3]); y.c = xn.c; y.s = xn.s;
+    return y;
+}
+
+template <class T, int NSUB, class TC = T, class TK = T>
+inline int decideRobust(const EngParams<T, TC, TK>& P, const RobustParams<T, TC, TK>& R,
+                        EngState<T, TC> x, int applied, T* jbest = nullptr) {
+    static_assert(NSUB == 2, "sinSum2 assumes two sub-steps per period");
+    const int nmod = P.fault ? 1 : R.nmod;   // stuck OFF: nominal model only
+    if (nmod <= 1) return decide<T, NSUB, TC, TK>(P, x, applied, jbest);
+    EngParams<T, TC, TK> P1 = P, P2 = P;   // only Ich differs where they are used (terminal cost, margin)
+    P1.Ich = R.Ich1;
+    P2.Ich = R.Ich2;
+    const T zero3[3] = {T(0), T(0), T(0)};
+    // compute-delay step: nominal exactly, the others scaled from it
+    EngState<T, TC> x0 = x, xn = x, xh = x; T pk0 = T(0);
+    subStep(P, xh, applied, pk0);              // half way: angle of the second sub-step
+    xn = xh; subStep(P, xn, applied, pk0);
+    T Sd[3], Sc[3], cd[3], cc[3];
+    sinSum2(x0.c, x0.s, xh.c, xh.s, Sd);
+    { EngState<T, TC> t = xn; T pp = T(0); subStep(P, t, 0, pp);   // angle after one more sub-step
+      sinSum2(xn.c, xn.s, t.c, t.s, Sc); }
+    for (int k = 0; k < 3; ++k) { cd[k] = T(R.kd2 * Sd[k]); cc[k] = T(R.kd2 * Sc[k]); }
+    EngState<T, TC> xm[3];
+    xm[0] = xn;
+    xm[1] = scaledStep(x0, x0, xn, R.aL, true, zero3);
+    xm[2] = scaledStep(x0, x0, xn, R.aL, false, cd);
+    const EngParams<T, TC, TK>* Pm[3] = {&P, &P1, &P2};
+    T J[3][9]; bool bad[9];
+    for (int q = 0; q < 9; ++q) bad[q] = legB(q) == 2 || legC(q) == 2;   // clamped states only
+    for (int q = 0; q < 9; ++q) {
+        if (bad[q]) continue;
+        EngState<T, TC> yn = xm[0]; T pk = demagOf(xm[0]);
+        for (int k = 0; k < NSUB; ++k) { subStep(P, yn, q, pk); if (yn.vdc > P.vlim) bad[q] = true; }
+        J[0][q] = terminalCost(P, yn, pk);
+        for (int m = 1; m < nmod; ++m) {
+            EngState<T, TC> y = scaledStep(xm[m], xm[0], yn, R.aL, m == 1, m == 2 ? cc : zero3);
+            if (y.vdc > P.vlim) bad[q] = true;
+            // peak term: the nominal period start (the end-of-period -id never exceeds the terminal
+            // term Ich + |i + Ich e^jtheta|, and the models' starts change no choice)
+            T p = demagOf(xm[0]);
+            J[m][q] = terminalCost(*Pm[m], y, p);
+        }
+    }
+    T margin = T(0);
+    for (int m = 0; m < nmod; ++m) margin = tmax<T>(margin, shortMargin(*Pm[m], J[m][0]));
+    int bst = 0; T bj = J[0][0], ball = J[0][0]; bool any = false;
+    for (int q = 0; q < 9; ++q) {
+        if (bad[q]) continue;
+        if (!any || J[0][q] < ball) ball = J[0][q];
+        any = true;
+        bool ok = q != 0;
+        for (int m = 0; m < nmod; ++m) if (!(J[m][q] - J[m][0] < -margin)) ok = false;
+        if (ok && (bst == 0 || J[0][q] < bj)) { bj = J[0][q]; bst = q; }
+    }
+    if (jbest) *jbest = bst ? bj : (any ? ball : J[0][0]);
+    return bst;
+}
+
 } // namespace volte_hw

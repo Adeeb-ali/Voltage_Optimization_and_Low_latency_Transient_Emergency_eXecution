@@ -46,6 +46,8 @@ VM = dict(CTRL=0x00, GIE=0x04, IER=0x08, ISR=0x0C, GMEM_LO=0x10, GMEM_HI=0x14,
 # volte_engine_axis AXI-Lite map
 ENG = dict(kL=0x10, kLR=0x18, Ich=0x20, ewl=0x28, kC=0x30, cr=0x38, sr=0x40, vlim=0x48, hyst=0x50,
            fault=0x58, relsh=0x60)
+# extra registers of the robust engine IP (offsets from xvolte_engine_axis_hw.h of that build)
+ENG_ROBUST = dict(nmod=0x68, Ich1=0x70, aL=0x78, Ich2=0x80, kd2=0x88)
 
 FAULT_TOP_ON, FAULT_TOP_OFF = 0, 1
 
@@ -118,7 +120,8 @@ def load_golden(path="golden_replay.csv"):
 
 # ---------------------------------------------------------------- driver
 class Volte(object):
-    def __init__(self, bitfile=None, download=True):
+    def __init__(self, bitfile=None, download=True, robust=None):
+        """robust: None = detect the robust-engine registers from the .hwh; True / False to force."""
         here = os.path.dirname(os.path.abspath(__file__))
         self.bitfile = bitfile or os.path.join(here, "volte_oc.bit")
         if not os.path.isabs(self.bitfile) and not os.path.exists(self.bitfile):
@@ -136,6 +139,9 @@ class Volte(object):
         self.names["gpio_lat"], self.names["gpio_clr"] = self._find_gpios(ips)
         self.vm = self._mmio(ips[self.names["vmotor"]])
         self.eng = self._mmio(ips[self.names["engine"]])
+        # robust-engine bitstream: the engine IP has the extra registers (read from the .hwh)
+        regs = ips[self.names["engine"]].get("registers", {})
+        self.robust = any(str(k).lower().startswith("nmod") for k in regs) if robust is None else bool(robust)
         self.glat = self._mmio(ips[self.names["gpio_lat"]])
         self.gclr = self._mmio(ips[self.names["gpio_clr"]])
         self.addresses = dict((k, hex(ips[v]["phys_addr"])) for k, v in self.names.items())
@@ -195,10 +201,13 @@ class Volte(object):
 
     # -- engine ------------------------------------------------------------
     def set_engine(self, w, L=38e-6, psi=0.024, R=5e-3, C=150e-6, vlim=870.0, hyst=1.0, Ts=TS,
-                   fault=FAULT_TOP_ON, relsh=0):
+                   fault=FAULT_TOP_ON, relsh=0, nmod=1, rl=0.8, rp=0.9):
         """Motor values the engine predicts with (same formulas as export_cases.cpp hwParams).
         fault: FAULT_TOP_ON (9 states) or FAULT_TOP_OFF (18 states).
-        relsh: leave the short only if the gain beats J(short) / 2**relsh (9 = 0.2 %, 0 = off)."""
+        relsh: leave the short only if the gain beats J(short) / 2**relsh (9 = 0.2 %, 0 = off).
+        nmod: 1 = plain engine; 3 = robust check (also needs the robust bitstream): every candidate
+              must beat the short under the nominal model, an inductance-low model (L x rl) and a
+              flux-low model (psi x rp). Recommended: nmod=3, relsh=10. Stuck OFF always uses 1."""
         h = Ts / NSUB
         p = dict(kL=h / L, kLR=h * R / L, Ich=psi / L, ewl=w * psi, kC=h / C,
                  cr=math.cos(w * h), sr=math.sin(w * h), vlim=vlim, hyst=hyst)
@@ -207,16 +216,27 @@ class Volte(object):
                    sr=coef_t(p["sr"], "sr"), vlim=val_t(p["vlim"], "vlim"), hyst=val_t(p["hyst"], "hyst"))
         raw["fault"] = int(fault) & 1
         raw["relsh"] = int(relsh) & 0xF
+        regs = dict(ENG, **ENG_ROBUST) if getattr(self, "robust", False) else ENG
+        if nmod > 1 and regs is ENG:
+            raise RuntimeError("nmod=%d needs the robust bitstream (volte_robust.bit); this one has the plain engine" % nmod)
+        if regs is not ENG:
+            # robust models (same formulas as RobustParams in hls/src/engine_core.hpp):
+            # model 1 = inductance L x rl, model 2 = magnet flux psi x rp
+            raw.update(nmod=int(nmod) & 3, Ich1=val_t(psi / (L * rl), "Ich1"), aL=coef_t(1.0 / rl, "aL"),
+                       Ich2=val_t(psi * rp / L, "Ich2"), kd2=val_t(p["kL"] * w * psi * (rp - 1.0), "kd2"))
         for k, v in raw.items():
-            self.eng.write(ENG[k], v)
-        p.update(fault=raw["fault"], relsh=raw["relsh"])
+            self.eng.write(regs[k], v)
+        p.update(fault=raw["fault"], relsh=raw["relsh"], nmod=raw.get("nmod", 1))
         self.engine_params = p
         return raw
 
-    def set_engine_for(self, cond, case, fault=FAULT_TOP_ON, relsh=0):
+    def set_engine_for(self, cond, case, fault=FAULT_TOP_ON, relsh=0, nmod=1, told=True):
+        """told=False: the engine keeps the nominal motor values even when the true motor changed."""
         m = cond["motor"]
-        return self.set_engine(case["w"], L=cond["engine_L"], psi=cond["engine_psi"],
-                               R=m["engine_R"], C=m["engine_C"], fault=fault, relsh=relsh)
+        L = cond["engine_L"] if told else cond.get("nominal_L", 38e-6)
+        psi = cond["engine_psi"] if told else cond.get("nominal_psi", 0.024)
+        return self.set_engine(case["w"], L=L, psi=psi,
+                               R=m["engine_R"], C=m["engine_C"], fault=fault, relsh=relsh, nmod=nmod)
 
     # -- latency monitor ---------------------------------------------------
     def clear_latency(self):
@@ -272,7 +292,8 @@ class Volte(object):
         self._wf("gb", gb); self._wf("ob", ob); self._wi("recon", 1 if recon else 0)
         self._wf("noise", noise); self._wi("seed", seed); self._wi("ndet", ndet)
 
-    def run(self, cond, case, mode, opt=0, log=True, set_engine=True, fault=FAULT_TOP_ON, relsh=0, meas=None):
+    def run(self, cond, case, mode, opt=0, log=True, set_engine=True, fault=FAULT_TOP_ON, relsh=0, meas=None,
+            nmod=1, told=True):
         """One fault on the virtual motor.
         mode MODE_CLOSED: the engine decides every 1 us for 100 us, then permanent short.
         mode MODE_OPEN  : option code opt (0 = short now, otherwise a 4 x 5 us stored-table pattern;
@@ -283,7 +304,7 @@ class Volte(object):
         w = case["w"]
         nsteps = int(round(case.get("twin", auto_window(w)) / DT))
         if set_engine and mode == MODE_CLOSED:
-            self.set_engine_for(cond, case, fault=fault, relsh=relsh)
+            self.set_engine_for(cond, case, fault=fault, relsh=relsh, nmod=nmod, told=told)
         self._wi("fault", fault)
         self.set_measurement(**(meas or {}))
         self.set_motor(cond["motor"])
