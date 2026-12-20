@@ -49,3 +49,4 @@ model/worstcase
 model/probe_worst
 vivado/output_*/
 model/motor_fev
+results/video/summary_build/

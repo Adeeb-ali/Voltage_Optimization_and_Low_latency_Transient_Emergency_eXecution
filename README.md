@@ -16,6 +16,10 @@ The motors are **simulated on the same chip**: no real motor was tested, and no 
 - **Against the 32-pattern stored table** (first motor, simulation): **+9.5 points** of cut (22.4 % against 12.9 %), with 0 instead of 115 worse faults; the table reached 909 V on the board.
 - **Hardware:** timing met at 100 MHz (WNS +0.183 ns), 172 of 220 DSP, 2.23 W (Vivado).
 
+**39-second summary** (board data; [full-quality MP4](results/video/volte_summary.mp4), rebuilt by [`make_summary_video.py`](results/video/make_summary_video.py)):
+
+<img src="results/video/volte_summary.gif" width="540" alt="Summary video: one fault on the board, 1,506 A against 677 A; decision in 0.82 µs; comparison with published methods; 1 of 3,456 faults worse than the short">
+
 **Use this:** folder [`jupyter/volte2/`](jupyter/volte2) with bitstream **`volte_robust.bit`** (robust engine). `volte_oc.bit` in the same folder is the earlier engine without the robust check.
 
 This is an independent student project. It is not affiliated with, endorsed by or made with any Formula 1 team, manufacturer or the FIA; "F1" and "MGU-K-class" describe the class of motor (power and speed) that the assumed values aim at.
