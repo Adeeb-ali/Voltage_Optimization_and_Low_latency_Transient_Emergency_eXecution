@@ -84,11 +84,23 @@ pattern (VOLTE: 11–13.5 % lower than the table, and it respects the voltage li
 Choose a gate-driver ASC when simplicity and certification matter more than the surge. Choose approach F when
 the inverter is still healthy and flux maps are available, and a guaranteed bound is required.
 
-## 6. Next step for a fair comparison
+## 6. Same faults, same metric (done)
 
-Code two published methods into the same C++ model and the same 3,456 faults: the freewheeling-into-ASC
-threshold scheme (C) and the two-phase step (D). Then all methods are compared on one motor, at the same
-speeds, with the same metric. Until then, the comparison above is qualitative.
+The freewheeling-by-speed scheme (C) and the two-phase step (D) are now coded into the same C++ model,
+adapted to the stuck switch and tuned on training angles (`model/literature.cpp`, `model/motor_fev.cpp`),
+and run on the same 3,456 faults per motor. Mean cut and faults worse than the short (simulation):
+
+| Method | First motor (assumed values) | Formula EV motor (published values) |
+|---|---|---|
+| All switches off 20 µs | 1.2 %, 1,388 worse | 0.1 %, 1,589 worse |
+| Freewheel, then short by speed (C) | 2.6 %, 647 worse | 0.1 %, 440 worse |
+| Two-phase step (D) | 4.4 %, 203 worse | 0.6 %, 92 worse |
+| Stored table (G) | 12.9 %, 115 worse | not run |
+| VOLTE robust engine | 22.4 %, 0 worse | 13.0 %, 58 worse (all in the unbalanced condition) |
+
+On the board the robust engine reached 21.3–22.8 % with 1 worse fault on the first motor. See the README §4.3.
+Points 2 and 5 of §4 are updated by these results: the robust engine is worse than the short in 1 of
+3,456 board faults (first motor), and the two-phase step adapted to a stuck switch reached 4.4 %.
 
 ## Sources
 

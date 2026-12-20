@@ -1,416 +1,362 @@
 # VOLTE — Voltage Optimization and Low-latency Transient Emergency eXecution
 
-A closed-loop **safe-shutdown engine for a high-speed motor drive**, built and tested on a **PYNQ-Z2** (Zynq-7020) FPGA.
-When an inverter switch fails, VOLTE re-decides the healthy switches every **1 µs** to steer the motor flux down before shorting it, so the current surge that can demagnetise the magnets is **about 23 % smaller** than shorting at once.
-The motor is **simulated on the same chip, with assumed values**: no real motor, no real F1 data.
+A closed-loop **safe-shutdown engine for a high-speed motor drive with a failed inverter switch**, built and tested on a **PYNQ-Z2** (Zynq-7020) FPGA. Every 1 µs it chooses the switch state of the healthy legs that steers the motor flux down before shorting the motor, so the current surge that can demagnetise the magnets is smaller than shorting at once.
 
-![One fault on the board: shorting at once peaks at 1,506 A, the VOLTE engine at 651 A](results/video/current.gif)
+The motors are **simulated on the same chip**: no real motor was tested, and no real F1 data was used.
 
-<sub>One fault at a favourable angle (57 % lower); the average over 3,456 faults is 23 % lower. Measured on the PYNQ-Z2.</sub>
+![One fault on the board: shorting at once against the VOLTE robust engine](docs/img/fault_current.png)
 
-The whole test system runs on one chip: a detailed **virtual motor + fault injector**, the **VOLTE engine**, and a **hardware latency monitor**, connected by direct wires. The ARM core only configures the run and reads results from Jupyter.
+<sub>Board, first motor, one fault at a favourable angle: peak 1,506 A → 677 A (55 % lower). The mean over all faults is 22.4 % (bullets below), and the weak angles are in §5.1.</sub>
 
-> **Headline board results** (PYNQ-Z2, 100 MHz, bitstream `jupyter/volte2/volte_oc.bit`, 432 faults × 8 motor conditions per test):
-> - Peak demagnetising current cut by **22.9–23.4 %** compared with shorting immediately (top switch stuck ON), in every condition.
-> - That is **11.2–13.5 % lower than the 32-option stored table**, beating the 10 % target that decides whether an FPGA is justified.
-> - Engine decision time **80 cycles = 0.80 µs** (stuck ON) and **89 cycles = 0.89 µs** (stuck OFF), budget 1 µs. **Fault detection is not included** in these times.
-> - **Three fault types** on the board: top switch stuck ON, top switch stuck OFF (37.5–39.5 % cut, never worse than shorting), and a phase-B current-sensor fault.
-> - The engine is **given the motor values** (L, ψ) by the ARM. Not told about a 20 % inductance drop, its cut falls to **19.95 %** and its worst case to **3.26 % worse** than shorting, both outside the targets; it needs L to within about 15 %.
-> - The best reference controller found (knows the true motor, unlimited time) reaches 23.6–24.3 %; the engine gets **94.5–97.4 %** of it. The brief's 25 % was measured on a simpler motor model and is not reached by any controller here ([why](#46-why-the-first-studys-25--does-not-apply)).
-> - DC link never above **870 V** (limit 900 V). Timing met with **+0.512 ns** slack. Replay decisions **256/256 bit-exact** with the C++ model.
->
-> Full results, definitions, assumed motor values and reproduction steps: [`results/board_results_optimisation.md`](results/board_results_optimisation.md).
-> Terminal summary (before vs now): `python3 results/show_results.py`.
+**Headline numbers** (engine not told the true motor values):
+- **First motor (assumed values), board:** peak demagnetising current **21.3–22.8 % lower** than shorting at once in all 8 conditions (mean 22.4 %); **1 of 3,456 faults worse** than shorting, by 0.16 %.
+- **Formula EV motor (published values), board:** **12.3–14.3 % lower** in 7 of 8 conditions with **0 faults worse**; with unbalanced phase resistance 9.8 % and **58 faults worse** (up to 6.6 %). Board and simulation agree within 0.02 points (§4.5).
+- **Decision time on the board:** **77–82 clock cycles = 0.77–0.82 µs** at 100 MHz, measured by a hardware counter (fault detection not included).
+- **DC link:** at most **870 V** (limit 900 V) on the first motor and **595 V** (limit 620 V) on the Formula EV motor.
+- **Against the 32-pattern stored table** (first motor, simulation): **+9.5 points** of cut (22.4 % against 12.9 %), with 0 instead of 115 worse faults; the table reached 909 V on the board.
+- **Hardware:** timing met at 100 MHz (WNS +0.183 ns), 172 of 220 DSP, 2.23 W (Vivado).
 
-**Use this:** folder [`jupyter/volte2/`](jupyter/volte2) and bitstream **`volte_oc.bit`** (timing-fixed). `volte.bit` in the same folder is the first build of the same design and gives identical results. `jupyter/volte/` is the older build, kept for reference.
+**Use this:** folder [`jupyter/volte2/`](jupyter/volte2) with bitstream **`volte_robust.bit`** (robust engine). `volte_oc.bit` in the same folder is the earlier engine without the robust check.
 
-This is an independent student project. It is not affiliated with, endorsed by or made with any Formula 1 team, manufacturer or the FIA; "F1" only describes the class of motor (power and speed) that the assumed values aim at.
-
-## Evidence: where every number comes from
-
-Every board number in this README can be checked against a file in this repository. **Board** means measured on the PYNQ-Z2; **simulation** means the C++ model on a PC.
-
-| Claim | Source | Evidence file |
-|---|---|---|
-| 256/256 decisions bit-exact with the C++ engine | board | [executed board notebook, section 1 "Replay"](jupyter/volte2/board_run_stride1/volte_optimisation_test.ipynb) · test vectors [`golden_replay.csv`](jupyter/volte2/golden_replay.csv) |
-| 80 cycles (stuck ON), 89 cycles (stuck OFF) | board, hardware counter | [executed board notebook, section 1 "Replay"](jupyter/volte2/board_run_stride1/volte_optimisation_test.ipynb) · co-simulation 80–89: [`hls/reports/engine/lat.rpt`](hls/reports/engine/lat.rpt) |
-| 22.9–23.4 % cut, 11.2–13.5 % below the stored table, Vmax 870 V | board, 3,456 faults | [`results_optimisation.json`](jupyter/volte2/board_run_stride1/results_optimisation.json) |
-| Stuck OFF 37.5–39.5 %, sensor fault, safety margin | board | same file, plus [`results_sensor_margin.json`](jupyter/volte2/board_run_stride1/results_sensor_margin.json) |
-| Engine not told the motor values, inductance sweep | board | [`results_blind.json`](jupyter/volte2/board_run_stride1/results_blind.json) · [`results_Lsweep.json`](jupyter/volte2/board_run_stride1/results_Lsweep.json) |
-| 1,506 A → 651 A (one fault), 909 V vs 870 V | board waveforms, 1 µs samples | [`case78_current.csv`](results/video/case78_current.csv) · [`table_909V_voltage.csv`](results/video/table_909V_voltage.csv) · [`capture_summary.json`](results/video/capture_summary.json) |
-| Cut against rotor angle | board | [`results/img/board_cut_vs_angle.png`](results/img/board_cut_vs_angle.png), drawn by the notebook |
-| Best reference controller found: 23.6–24.3 % | simulation | [`results/headroom_all.txt`](results/headroom_all.txt) |
-| Best fixed pattern only 12.9 % | simulation | oracle matrices, see [report §11](results/board_results_optimisation.md) |
-| Timing +0.512 ns, 155 DSP, 2.17 W | Vivado, for `volte_oc.bit` | [`vivado/reports/`](vivado/reports) |
-| Fixed point matches double precision (99.91 % identical decisions) | HLS C simulation | [`hls/reports/`](hls/reports) |
-
-**How VOLTE compares with published methods** (full study with 12 sources: [`docs/comparative_study.md`](docs/comparative_study.md)):
-
-| Approach | Handles a failed switch | Closed loop | Needs | Main weakness |
-|---|---|---|---|---|
-| Direct short (industry standard, gate-driver ASC) | yes | no | nothing | large current surge: the baseline VOLTE cuts by 23 % on average |
-| All switches off (freewheeling) | yes | no | nothing | overcharges the DC link at high speed (up to 1,018 V here) |
-| Freewheeling mixed into the short | not stated | yes | current sensing | designed for a healthy inverter; tested at ≤ 2,400 rpm |
-| Two-phase short first | not stated | by rotor position | rotor position | tested on a healthy 15 kW drive |
-| Steer to a safe area, then short | no (needs a working inverter) | yes | offline flux maps | needs time and full control before shorting |
-| 32-option stored table | yes | no | 322-byte table | 12.7 % cut; reached 909 V |
-| **VOLTE** | **yes (stuck ON, stuck OFF, sensor)** | **yes, every 1 µs** | **L and ψ within ~15 %, an FPGA** | **simulated motor only; no guaranteed bound; worst-fault cut 0–14 %** |
-
-The published methods were tested on real motors at low speed; VOLTE on a simulated motor at 30,000–60,000 rpm, so the numbers are not directly comparable. The study says where each method is better.
-
-**The board check, run in Jupyter on the PYNQ-Z2** (screenshot of the run):
-
-![Jupyter on the PYNQ-Z2: 256/256 bit-exact decisions, 80 cycles = 0.80 us, short now 1506 A, VOLTE 651 A](docs/img/board_jupyter_run.png)
-
-**Check it yourself on a PYNQ-Z2 in 2 minutes:** copy `jupyter/volte2/` to the board, open a notebook in that folder and run:
-
-```python
-from volte_driver import *
-vol = Volte("volte_oc.bit")
-words, expected = load_golden(); golden_engine_params(vol); vol.clear_latency()
-got = vol.replay(words); lat = vol.latency()
-print("bit-exact %d / %d, latency %d cycles" % (int(np.sum(got == expected)), len(expected), lat["max"]))
-cases = load_cases(); cond = cases["conditions"][0]; k = cond["cases"][78]
-print("short now %.0f A, VOLTE %.0f A" % (vol.run(cond, k, MODE_OPEN, 0, log=False)["pk"], vol.run(cond, k, MODE_CLOSED, log=False)["pk"]))
-```
-
-Expected output: `bit-exact 256 / 256, latency 80 cycles` and `short now 1506 A, VOLTE 651 A`. The run is deterministic, so you get the same numbers.
+This is an independent student project. It is not affiliated with, endorsed by or made with any Formula 1 team, manufacturer or the FIA; "F1" and "MGU-K-class" describe the class of motor (power and speed) that the assumed values aim at.
 
 ---
 
 ## Contents
 
-- [Evidence: where every number comes from](#evidence-where-every-number-comes-from)
 1. [The problem](#1-the-problem)
-2. [The idea: steer the flux, then short](#2-the-idea-steer-the-flux-then-short)
-3. [System architecture](#3-system-architecture)
+2. [How it works](#2-how-it-works)
+3. [Test setup](#3-test-setup)
 4. [Results](#4-results)
-5. [Targets from the project brief](#5-targets-from-the-project-brief)
-6. [Repository layout](#6-repository-layout)
-7. [How to reproduce](#7-how-to-reproduce)
-8. [Design notes and lessons](#8-design-notes-and-lessons)
-9. [Limitations](#9-limitations)
+5. [Results in detail](#5-results-in-detail)
+6. [Gaps in this work](#6-gaps-in-this-work)
+7. [Repository layout](#7-repository-layout)
+8. [How to reproduce](#8-how-to-reproduce)
+9. [Lessons learned](#9-lessons-learned)
+10. [License and author](#10-license-and-author)
 
 ---
 
 ## 1. The problem
 
-A Formula 1 MGU-K-class motor can deliver up to 350 kW at up to 60,000 rpm. While it spins it keeps generating voltage, even after an inverter fault. The two standard reactions both cause damage:
+An MGU-K-class motor delivers up to about 350 kW at up to 60,000 rpm. While it spins it keeps generating voltage, even after an inverter switch has failed. The two standard reactions both cause damage:
 
 | Standard shutdown | What goes wrong |
 |---|---|
-| Turn all switches off | Above a certain speed the back-EMF charges the DC link far above the 900 V limit (up to 1018 V in this model) |
-| Short the motor (active short circuit) | A current surge of up to about 1,500 A can demagnetise the magnets and stress the power stage |
+| Turn all switches off (freewheel) | Above a certain speed the back-EMF charges the DC link far above its limit (up to 1,018 V against 900 V in this model) |
+| Short the motor (active short circuit, the gate-driver default) | A current surge of up to about 1,500 A, which can demagnetise the magnets and stress the power stage |
 
-The first study (see [`docs/project_brief.pdf`](docs/project_brief.pdf)) picked the best of 32 fixed 20 µs switching patterns and found a 25 % cut on its simplified motor model. But a **stored lookup table got within about 1 point of it**, so the FPGA was not justified. Beating the table by **10 %** was set as the deciding target.
+The decision has to be fast: at 60,000 rpm with 4 pole pairs one electrical cycle lasts **250 µs**, so the flux moves noticeably within a few microseconds. A normal drive control loop (tens of microseconds) is too slow to steer it; the decision has to be made in hardware, every microsecond.
 
-**Assumed motor values** (simulated, not real F1 data): 4 pole pairs, Ld / Lq = 38 / 46 µH with q-axis saturation, magnet flux ψ = 0.024 Wb (+2 % 5th harmonic), R = 5 mΩ, 800 V DC link with 150 µF and the battery contactor open, 750 A phase limit, 30,000–60,000 rpm. Full table: [report §1](results/board_results_optimisation.md#1-test-setup-and-definitions).
+## 2. How it works
 
-## 2. The idea: steer the flux, then short
-
-After an upper active short, the stator flux rotates on a circle, so the peak demagnetising current is roughly
-
-```
-peak(-id) ≈ (ψ_pm + |ψ_stator|) / L_d
-```
-
-So the best shutdown first steers the stator flux toward zero and *then* shorts. A fixed pattern can't do this well, because the right switch sequence depends on the exact rotor angle, currents and DC-link voltage at every moment. A closed loop can.
-
-**Every 1 µs, the engine:**
-1. **Compensates its own compute delay** by predicting the measured state to the end of the current period.
-2. **Predicts each of the 9 legal leg states** of the healthy legs B and C (top / bottom / off, with phase A clamped high) for one period. It uses a phase-variable PMSM model with closed-form diode and floating-phase logic (2 Euler sub-steps).
-3. **Scores** each state by the peak demagnetising current it implies if the motor were shorted afterwards: `J = max(peak −id during the period, I_ch + |ψ/L|)`.
-4. **Rejects** any state that pushes the DC link above 870 V, applies the best one, and stays in the short unless leaving it gains more than 1 A (hysteresis).
-
-For a top switch stuck **OFF** the engine scores 18 states and ends in the lower short instead.
-
-After 100 µs the engine hands over to a permanent short. By then the flux has been steered down, so the short is gentle.
-
-The engine runs in fixed point (`ap_fixed<25,13>` for A/V, `ap_fixed<18,2>` for cos/sin), and its motor values (L, ψ, R, C, speed) are written over AXI-Lite. That lets the ARM side adapt them online, for example for hot magnets or a lower inductance.
-
-## 3. System architecture
-
-```
-                         ┌───────────────────────── PYNQ-Z2 (xc7z020) ──────────────────────────┐
- Jupyter on ARM ─AXI-Lite─┤                                                                       │
- (volte_driver.py)        │  volte_vmotor (HLS, float)          volte_latmon (Verilog)            │
-                          │  virtual motor + fault injector ──state 160b──►┐                     │
-                          │  saliency, saturation, 5th harmonic,           ├──► volte_engine_axis  │
-                          │  diode drops, unbalance, DC link   ◄─decision──┘    (HLS, fixed point) │
-                          │        │ m_axi                         cycle counter   9 candidates/µs │
-                          │        ▼                               (GPIO readout)                  │
-                          │   DDR: waveform log / replay vectors                                   │
-                          └───────────────────────────────────────────────────────────────────────┘
+```mermaid
+flowchart LR
+    F[Switch fault<br/>detected] --> S[Capture state<br/>currents, angle, Vdc]
+    S --> P[Predict every legal<br/>state of the healthy legs]
+    P --> M[Check each state with<br/>3 motor models]
+    M --> C[Choose the state with the<br/>lowest predicted peak]
+    C --> D[Drive the switches]
+    D -->|every 1 µs, for 100 µs| S
+    D -->|after 100 µs| A[Permanent short]
 ```
 
-| Block | Source | Role |
+**The main idea.** After a short, the stator flux rotates on a circle, so the peak demagnetising current is roughly `(ψ_pm + |ψ_stator|) / L_d`. Steering the stator flux toward zero *before* shorting makes the short gentle. The right switch sequence depends on the exact rotor angle, currents and DC-link voltage at every moment, so a fixed pattern cannot do it well; a closed loop can.
+
+Every 1 µs the engine predicts the measured state to the end of its own compute delay, then predicts each legal state of the healthy legs B and C for one period (9 states for a switch stuck ON, 18 for stuck OFF) and scores it by the peak demagnetising current it implies if the motor were shorted afterwards. Any state that would push the DC link above the limit is rejected.
+
+**The robust rule.** The engine's motor values (inductance L, magnet flux ψ) can be wrong. So every candidate is scored with three models: the nominal motor, inductance 20 % low, and magnet flux 10 % low. The engine **leaves the short only if all three models agree** that the candidate beats the short by a margin (J/1024). With the robust check on, the 4 states with all legs clamped are the candidates; the two extra models follow from the nominal prediction by a linear step, so they fit in the same pipeline slot (details: [`docs/worst_case_study.md`](docs/worst_case_study.md) §6).
+
+```mermaid
+flowchart LR
+    ARM[ARM + Jupyter<br/>volte_driver.py] -- AXI-Lite --> VM
+    ARM -- AXI-Lite --> EN
+    VM[volte_vmotor, HLS float<br/>virtual motor + fault injector<br/>saliency, saturation, 5th harmonic,<br/>diode drops, unbalance, DC link] -- state, AXI-Stream --> LM[volte_latmon<br/>Verilog cycle counter]
+    LM --> EN[volte_engine_axis, HLS fixed point<br/>robust engine, 0.77–0.82 µs]
+    EN -- decision, AXI-Stream --> LM
+    LM --> VM
+    VM -- m_axi --> DDR[(DDR<br/>waveform log)]
+```
+
+The ARM core stays out of the fast path, because Linux cannot guarantee a microsecond response; it configures a run and reads the results. Address map: vmotor `0x4000_0000`, engine `0x4001_0000`, latency GPIO `0x4120_0000`, clear GPIO `0x4121_0000`.
+
+## 3. Test setup
+
+### 3.1 Two motors
+
+| | First motor | Formula EV motor |
 |---|---|---|
-| `volte_vmotor` | [`hls/src/volte_vmotor.cpp`](hls/src/volte_vmotor.cpp), [`vmotor_core.hpp`](hls/src/vmotor_core.hpp) | Detailed virtual motor, a different and richer model than the engine uses, so the test is fair. 0.1 µs steps. Modes: 0 closed loop with the engine, 1 open loop (short now / stored-table pattern), 2 replay of DDR vectors |
-| `volte_engine_axis` | [`hls/src/volte_engine_axis.cpp`](hls/src/volte_engine_axis.cpp), [`engine_hw.hpp`](hls/src/engine_hw.hpp), [`engine_core.hpp`](hls/src/engine_core.hpp) | The VOLTE engine: free running, AXI-Stream in/out, motor values on AXI-Lite |
-| `volte_latmon` | [`vivado/rtl/volte_latmon.v`](vivado/rtl/volte_latmon.v) | Hand-written Verilog latency monitor on the fast path: counts cycles from state accepted to decision valid (last / max / count) |
-| `volte_engine` | [`hls/src/volte_engine.cpp`](hls/src/volte_engine.cpp) | AXI-Lite variant of the same engine, used for C/RTL co-simulation and latency measurement |
+| Source | **assumed** values, aimed at an MGU-K-class motor | **published** values: Ibrahim, Järg, Seppago, Rassõlkin, *Sensors* 25(10):3156, 2025, [doi:10.3390/s25103156](https://doi.org/10.3390/s25103156), Table 1 |
+| Pole pairs | 4 | 5 |
+| L_d / L_q | 38 / 46 µH, q-axis saturation | 120 / 240 µH (q-axis saturation assumed) |
+| Magnet flux ψ | 0.024 Wb (+2 % 5th harmonic) | 0.048 Wb (+2 % 5th harmonic, assumed) |
+| R | 5 mΩ | 100.87 mΩ |
+| Speeds tested | 30,000 / 45,000 / 60,000 rpm | 10,000 / 15,000 / 20,000 rpm (max 20,000) |
+| Power, current | 350 kW, 750 A | 35 kW, 21 N·m; 58 A (**assumed**, so the motor reaches 21 N·m) |
+| DC link, capacitor | 800 V, 150 µF, battery contactor open | **assumed:** 550 V (Formula Student allows at most 600 V), 32 µF (scaled with power) |
+| Engine limit / over-voltage count | 870 V / 900 V | 600 V / 620 V (same ratios to the DC link) |
 
-The ARM core stays **out of the fast path**, because Linux can't guarantee a microsecond response.
+In both cases the engine uses a simpler model (one inductance, no saturation, no harmonics) than the virtual motor, so the test is not tuned to the engine.
 
-**Address map:** vmotor `0x4000_0000`, engine `0x4001_0000`, latency GPIO `0x4120_0000`, clear GPIO `0x4121_0000`. The vmotor DDR master goes through `S_AXI_HP0`.
+### 3.2 Faults and conditions
+
+8 motor conditions with **432 faults each** (36 rotor angles × 3 speeds × 2 loads × drive/brake), **3,456 faults per motor**:
+
+| Condition | What changes in the true motor (the engine is not told) |
+|---|---|
+| nominal | nothing |
+| hot_magnets | magnet flux −10 % |
+| L_minus20 | inductance −20 % |
+| hot_and_L | both of the above |
+| unusual_currents | starting current off by up to I_max/3 (±250 A on the first motor) |
+| angle_error_3deg | measured rotor angle off by up to ±3° |
+| unbalanced | phase C resistance + 2 × R (damaged winding) |
+| combined | flux −10 %, L −10 %, current ±I_max/5, angle ±2° |
+
+Fault types: top switch **stuck ON** (main test), top switch **stuck OFF**, and a **phase-B current-sensor fault** (earlier engine, §5.6).
+
+### 3.3 Methods compared
+
+| Method | What it does |
+|---|---|
+| Short now | Industry default (gate-driver active short), the baseline |
+| All switches off 20 µs | Freewheel, then short |
+| Freewheel, then short by speed (after Ferrari et al. 2025) | Freewheel time chosen per speed on training faults |
+| Stepwise two-phase short (after Chen et al. 2023) | Two-phase short first, length chosen per speed and rotor sector on training faults |
+| Stored table (this project's first study) | 32 fixed 4 × 5 µs patterns, one chosen per fault from a 322-byte table |
+| VOLTE engine | The earlier closed-loop engine (one model) |
+| **VOLTE robust engine** | The engine with the three-model check (this build) |
+| Ceiling reference (`roll2`) | Knows the true motor, exhaustive two-step look-ahead, unlimited time (simulation) |
+
+The published methods were designed for a healthy inverter; here they are **adapted by this project** to a stuck switch and tuned on separate training angles (full study with 12 sources: [`docs/comparative_study.md`](docs/comparative_study.md)).
+
+**Cut** = mean over all faults of the reduction in peak demagnetising current, max(0, −i_d), compared with shorting at once, measured until the short's own peak has passed. **Worse** = faults where the method's peak is above shorting at once.
 
 ## 4. Results
 
-All numbers in this section come from the newest board run (optimisation build, `STRIDE = 1`, all faults), saved in [`jupyter/volte2/board_run_stride1/`](jupyter/volte2/board_run_stride1). Details for every table: [`results/board_results_optimisation.md`](results/board_results_optimisation.md).
+### 4.1 First motor, board (`volte_robust.bit`), engine not told the motor values
 
-### 4.1 Test set
+| Condition | Earlier engine: cut | Earlier: worse (max) | **Robust: cut** | **Robust: worse (max)** | Robust max Vdc |
+|---|---|---|---|---|---|
+| nominal | 23.24 % | 2 (0.07 %) | **22.62 %** | **0** | 870.0 V |
+| hot_magnets | 21.81 % | 7 (0.76 %) | **22.71 %** | **0** | 870.0 V |
+| L_minus20 | 19.82 % | 11 (2.20 %) | **21.34 %** | 1 (0.16 %) | 869.9 V |
+| hot_and_L | 21.63 % | 1 (0.07 %) | **22.42 %** | **0** | 869.9 V |
+| unusual_currents | 23.23 % | 3 (0.11 %) | **22.75 %** | **0** | 869.9 V |
+| angle_error_3deg | 23.03 % | 2 (0.07 %) | **22.39 %** | **0** | 870.0 V |
+| unbalanced | 22.87 % | 2 (0.05 %) | **22.35 %** | **0** | 870.0 V |
+| combined | 23.23 % | 2 (0.05 %) | **22.74 %** | **0** | 870.0 V |
+| **all 3,456 faults** | **19.8–23.2 %** | **30 (max 2.20 %)** | **21.3–22.8 %** | **1 (0.16 %)** | **870.0 V** |
 
-There are 8 motor conditions with **432 faults each** (36 rotor angles × 3 speeds {30k, 45k, 60k rpm} × 2 loads {50 %, 100 %} × drive/brake), **3,456 faults per fault type**. Every fault is run three ways on the board:
-- **short now**, the standard reaction
-- **the 32-option stored table**: 32 fixed 4 × 5 µs patterns, one chosen per fault from a 322-byte table indexed by speed, load, drive/brake and rotor angle (built on separate training angles)
-- **VOLTE engine**
+"Earlier engine" is the same bitstream with the robust check off (one model, margin J/512). The robust check gives up about 0.5 points where the motor values are right and gains up to 1.5 points where they are wrong; the worst condition rises above the 20 % target. Simulation of the same faults: 21.36–22.77 %, 0 worse ([`results/literature_rivals.txt`](results/literature_rivals.txt)).
 
-| Condition | What changes |
-|---|---|
-| nominal | nothing: the reference motor exactly as designed |
-| hot_magnets | true magnet flux −10 % |
-| L_minus20 | true inductance −20 % |
-| hot_and_L | both of the above |
-| unusual_currents | motor unchanged; starting current off by up to ±250 A |
-| angle_error_3deg | motor unchanged; measured rotor angle off by up to ±3° |
-| unbalanced | +10 mΩ in phase C (damaged winding) |
-| combined | flux −10 %, L −10 %, ±150 A, ±2° |
+### 4.2 Formula EV motor (published values), engine not told the motor values
 
-**The engine is given the motor values.** When the true motor changes, the ARM writes "adapted" values (L, ψ) to the engine with a deliberate **+5 % estimation error**. §4.4 shows what happens when it is not told.
+| Condition | Stepwise short (sim) | VOLTE engine (sim) | **Robust (sim)** | **Robust (board)** |
+|---|---|---|---|---|
+| nominal | 0.63 %, 9 worse (max 2.32 %) | 13.63 %, 36 worse (max 2.42 %) | **13.33 %, 0 worse** | **13.34 %, 0 worse** |
+| hot_magnets | 0.65 %, 9 worse (max 2.69 %) | 14.15 %, 59 worse (max 4.14 %) | **14.28 %, 0 worse** | **14.27 %, 0 worse** |
+| L_minus20 | 0.57 %, 10 worse (max 1.86 %) | 12.94 %, 9 worse (max 1.02 %) | **12.28 %, 0 worse** | **12.30 %, 0 worse** |
+| hot_and_L | 0.59 %, 9 worse (max 2.00 %) | 13.86 %, 33 worse (max 1.40 %) | **13.34 %, 0 worse** | **13.36 %, 0 worse** |
+| unusual_currents | 0.63 %, 10 worse (max 2.23 %) | 13.68 %, 55 worse (max 2.29 %) | **13.41 %, 0 worse** | **13.42 %, 0 worse** |
+| angle_error_3deg | 0.70 %, 9 worse (max 2.18 %) | 13.58 %, 37 worse (max 3.00 %) | **13.29 %, 0 worse** | **13.30 %, 0 worse** |
+| unbalanced | 0.35 %, 26 worse (max 4.02 %) | 8.88 %, 115 worse (max 16.79 %) | 9.76 %, 58 worse (max 6.59 %) | 9.76 %, 58 worse (max 6.60 %) |
+| combined | 0.70 %, 10 worse (max 2.77 %) | 14.29 %, 54 worse (max 2.24 %) | **14.03 %, 0 worse** | **14.04 %, 0 worse** |
 
-*Cut* = mean over all faults of the reduction in peak demagnetising current, max(0, −i_d), compared with shorting immediately, measured from the fault until the short's own peak has passed (414–726 µs). *Worse* = faults where the method's peak is above shorting at once.
+"VOLTE engine (sim)" is the one-model engine with its margin off. Simulation: [`results/fev_motor/summary.csv`](results/fev_motor/summary.csv) and one CSV per condition with every fault; board: [`jupyter/volte2/board_run_robust/`](jupyter/volte2/board_run_robust). The cut is lower than on the first motor because this motor turns slower and has far more resistance relative to its inductance. With unbalanced phase resistance the engine, which assumes balanced phases, makes 58 faults worse (§6).
 
-### 4.2 Top switch stuck ON (on the board)
+### 4.3 Comparison with other methods (absolute points)
 
-| Condition | Table cut | **Engine cut** | Engine vs table | Worse than short (max) | Engine Vmax | Table Vmax |
-|---|---|---|---|---|---|---|
-| nominal | 12.68 % | **23.36 %** | **12.53 % lower** | 10 (0.23 %) | 870.0 V | 893.2 V |
-| hot_magnets | 13.61 % | **22.92 %** | **11.16 % lower** | 22 (0.76 %) | 870.0 V | 892.3 V |
-| L_minus20 | 12.34 % | **22.88 %** | **12.29 % lower** | 15 (0.71 %) | 870.0 V | 891.2 V |
-| hot_and_L | 13.73 % | **23.39 %** | **11.52 % lower** | 13 (0.26 %) | 870.0 V | 890.0 V |
-| unusual_currents | 11.67 % | **23.37 %** | **13.52 % lower** | 12 (0.28 %) | 870.0 V | 909.4 V |
-| angle_error_3deg | 12.69 % | **23.15 %** | **12.30 % lower** | 12 (0.30 %) | 870.0 V | 893.2 V |
-| unbalanced | 12.48 % | **22.91 %** | **12.22 % lower** | 18 (0.27 %) | 870.0 V | 893.0 V |
-| combined | 13.35 % | **23.33 %** | **11.98 % lower** | 13 (0.33 %) | 870.0 V | 889.4 V |
+![Cut by method on both motors, with the number of worse faults on each bar](results/img/cut_by_method.png)
 
-The table breaks the 900 V limit in 4 `unusual_currents` faults; the engine never goes above 870 V. With the optional safety margin (leave the short only if the gain beats J/512), the worse cases fall from 115 to 22 and the worst from 0.76 % to 0.32 %, for at most 0.17 points less cut.
+<sub>Simulation, mean of 8 conditions × 432 faults per motor; the number on each bar is the count of faults worse than shorting at once, out of 3,456.</sub>
 
-The cut depends strongly on the rotor angle at the fault: about **5 % near 0° / 350°** (shorting is already close to best there) and up to **43 % at 170–180°**. The 23 % average hides this spread:
-
-![cut against rotor angle](results/img/board_cut_vs_angle.png)
-
-**Latency** (hardware counter on the fast path): every decision took **80 cycles = 0.80 µs** for stuck ON and **89 cycles = 0.89 µs** for stuck OFF, against a budget of 100 cycles. This is the engine's decision time only; **detecting the fault is not included**. With 0–5 µs of detection delay and up to 5 A of sensor noise the cut stays at 23.1–23.4 %.
-
-The same limit in one fault, recorded on the board (`unusual_currents` fault 134, where the stored table goes highest):
-
-![DC-link voltage on the board: the stored table reaches 909 V, over the 900 V limit; VOLTE stays at 870 V](results/video/voltage.gif)
-
-<sub>In this fault VOLTE keeps the voltage under the limit, but its peak current (1,591 A) is higher than the table's (1,492 A); both are below shorting at once (1,774 A).</sub>
-
-**Replay test:** 256 raw state packets streamed from DDR through the engine: **256/256 decisions bit-exact** with the C++ engine, on both bitstreams.
-
-### 4.3 Other fault types
-
-| Fault | Cut | Worse than short | Vmax |
+| Method | First motor: cut, worse | Formula EV: cut, worse | Robust engine ahead by (points) |
 |---|---|---|---|
-| Top switch stuck OFF (18 states, lower short), 8 conditions | 37.45–39.47 % | **0** of 3,456 | 870.0 V |
-| Phase-B sensor +20 % gain, +40 A offset, rebuilt from the current sum, with margin | 22.70–23.29 % | 45 of 3,456 (max 0.55 %) | 870.0 V |
-| Same sensor fault, **not** rebuilt | 21.19–22.31 % | 353 of 3,456 (max 6.56 %) | 872.0 V |
+| Short now | 0 %, 0 | 0 %, 0 | +22.4 / +13.0 |
+| All switches off 20 µs | 1.2 %, 1,388 | 0.1 %, 1,589 | +21.2 / +12.9 |
+| Freewheel, then short by speed | 2.6 %, 647 | 0.1 %, 440 | +19.8 / +12.9 |
+| Stepwise two-phase short | 4.4 %, 203 | 0.6 %, 92 | +18.0 / +12.4 |
+| Stored table (32 patterns) | 12.9 %, 115 | not run | +9.5 / – |
+| VOLTE engine (one model) | 22.5 %, 116 | 13.1 %, 398 | −0.1 / −0.2 |
+| **VOLTE robust engine** | **22.4 %, 0** | **13.0 %, 58** | – |
+| Ceiling reference `roll2` (first motor) | 23.6–24.3 % | not run | −1.2 to −1.9 |
 
-For the sensor fault the engine is not told anything: a sum check (|i_a + i_b + i_c| > 20 A) rebuilds i_b, assuming the faulty sensor is known to be phase B. Without the rebuild the result is outside the "never more than 2 % worse" target.
+Results reported by the authors themselves, on their own real motors with a healthy inverter: Choi & Kim 2022, peak 52 A → 40 A (−23 %); Chen et al. 2023, "almost no transient current" on a 15 kW rig. These are not on the same motor or fault, so they are context, not a direct comparison.
 
-### 4.4 Engine not told the motor values
+### 4.4 Hardware
 
-| Condition | Told (adapted values) | **Not told** |
+| | Earlier build (`volte_oc.bit`) | **Robust build (`volte_robust.bit`)** |
 |---|---|---|
-| hot_magnets | 22.92 %, worst 0.76 % | 21.74 %, worst 1.44 % |
-| L_minus20 | 22.88 %, worst 0.71 % | **19.95 %, worst 3.26 %** ❌ |
-| hot_and_L | 23.39 %, worst 0.26 % | 21.78 %, worst 0.91 % |
-| combined | 23.33 %, worst 0.33 % | 23.34 %, worst 0.24 % |
+| Engine latency, HLS (stuck ON / OFF) | 81 / 90 cycles | 78 (robust mode) / 92 cycles |
+| Engine latency, board counter | 80 / 89 cycles | **77–82 cycles** (stuck ON, both modes) |
+| RTL co-simulation | pass | pass, 200/200 decisions equal to the reference |
+| DSP48 (whole design) | 155 / 220 (70.5 %) | **172 / 220 (78.2 %)** |
+| LUT | 28,180 / 53,200 (53.0 %) | 30,990 / 53,200 (58.3 %) |
+| Registers | 30,253 (28.4 %) | 32,013 (30.1 %) |
+| BRAM | 0.5 / 140 | 0.5 / 140 |
+| Timing at 100 MHz (WNS / WHS) | +0.512 / +0.051 ns | **+0.183 / +0.028 ns** |
+| On-chip power (Vivado) | 2.17 W | 2.23 W |
 
-Inductance sweep, not told: L −5 % → 22.91 %, −10 % → 21.99 %, −15 % → 20.97 % (worst 1.79 %), −20 % → 19.95 % (worst 3.26 %). **The engine needs the inductance to within about 15 %**; at −20 % it misses both the 20 % cut minimum and the 2 % worst-case limit. Told the true L, it stays at 23.3 % at every point.
+Reports: [`vivado/reports_robust/`](vivado/reports_robust), [`vivado/reports/`](vivado/reports), [`hls/reports/`](hls/reports).
 
-### 4.5 Ceiling: the best reference controller found
+### 4.5 Board against simulation
 
-`roll2` (in `model/headroom.cpp`) knows the true detailed motor, tries every two-period sequence of the 9 states every 1 µs, scores each exactly by simulating the short afterwards, and has no time limit. It reaches **23.59–24.26 %**; the engine reaches **94.5–97.4 %** of it. This is the best controller found, not a proof of the best possible.
-
-<img src="results/video/bars.png" width="480" alt="Nominal motor: stored table 12.7 %, VOLTE 23.4 %, best reference controller found 24.0 %">
-
-### 4.6 Why the first study's 25 % does not apply
-
-The brief's 25 % came from fixed patterns on its first, **simplified motor model** (60 µH, values that cannot deliver 350 kW at 800 V). On the corrected, detailed motor (saliency, saturation, diode drops):
-- the best of all 6,561 fixed patterns, chosen for each fault *afterwards* (more than any table can do), gives only **12.9 %**;
-- the best reference controller found gives 23.6–24.3 %; **no controller reaches 25 %**.
-
-So 25 % is not a reachable target on this motor. The meaningful measures are the gap to the table (11.2–13.5 %) and the share of the ceiling (94.5–97.4 %).
-
-### 4.7 One fault in detail (earlier board run)
-
-Nominal motor, 30,000 rpm, full load, drive, rotor at 60° ([`results/board_results.md`](results/board_results.md)). This is from the earlier build; the newest run did not save single-fault peaks, but its nominal mean cut is the same 23.36 %:
-
-| Strategy | Board peak (A) | Model peak (A) | Max Vdc (V) | Cut |
-|---|---|---|---|---|
-| short now | 1505.7 | 1505.7 | 800.0 | 0 % |
-| stored table | 1235.6 | 1234.9 | 837.2 | 17.9 % |
-| **VOLTE engine** | **651.1** | **651.1** | 838.4 | **56.8 %** |
-
-The engine charges the DC link a little (to 838 V, well under 870 V) to steer the flux down. Then it settles into the short at about 70 µs, and the current stays flat at about 650 A instead of swinging to 1,500 A. This fault is at a favourable angle; the average over all angles is 23 %.
-
-### 4.8 FPGA implementation — [`vivado/reports/`](vivado/reports) (for `volte_oc.bit`)
-
-| | Value |
+| Check | Result |
 |---|---|
-| Device | xc7z020clg400-1 (PYNQ-Z2) |
-| Clock | 100 MHz (FCLK0) |
-| Timing | **met**: WNS +0.512 ns, WHS +0.051 ns, 0 failing endpoints of 65,598 |
-| LUTs | 28,180 / 53,200 (53.0 %) |
-| Registers | 30,253 / 106,400 (28.4 %) |
-| DSP48 | 155 / 220 (70.5 %): engine 90, virtual motor 65 |
-| BRAM | 0.5 / 140 (0.4 %) |
-| On-chip power | 2.17 W (Vivado estimate) |
+| Robust engine, first motor, mean cut per condition | board within 0.02 points of simulation (e.g. 21.34 % against 21.36 %) |
+| Formula EV motor, short-circuit peak per fault | board within 0.002 A of simulation |
+| Formula EV motor, robust cut | board within 0.02 points of simulation in all 8 conditions |
+| Fixed point against double precision (HLS C simulation) | 99.6 % identical decisions, cut 22.63 % against 22.62 % |
+| Replay of 256 state packets (earlier engine) | 256/256 decisions bit-exact |
 
-The engine alone uses 9,772 LUTs and 90 DSPs. The timing fix re-placed and re-routed the same netlist with 0.5 ns of extra setup margin (WNS +0.042 → +0.512 ns, no RTL or HLS change); script in [`vivado/timing_fix/`](vivado/timing_fix).
+## 5. Results in detail
 
-## 5. Targets from the project brief
+### 5.1 Cut against rotor angle
 
-| Measure | Minimum | Excellent | **Achieved (board)** | |
-|---|---|---|---|---|
-| Average cut in harmful current | 20 % | 25 % | 22.9–23.4 % (best controller found: 23.6–24.3 %) | minimum ✅; excellent not reached by any controller on this motor |
-| Choices within 5 % of the best | 90 % | 95 % | 99.5–100 % (earlier build, not re-measured) | excellent ✅ |
-| Harmful current compared with the 32-option stored table | equal | 10 % lower | **11.2–13.5 % lower** | excellent ✅ |
-| Decision time | 20 µs | 10 µs | **0.80 µs** stuck ON, 0.89 µs stuck OFF (fault detection not included) | excellent ✅ |
-| Compared with "short now" | never > 2 % worse | never worse | at most 0.76 % worse (0.32 % with margin); stuck OFF never worse | minimum ✅ |
-| Highest DC-link voltage (800 V system) | 900 V | 900 V | 870 V | excellent ✅ |
-| Fault types handled | 1 | 3 | 3: top stuck ON, top stuck OFF, phase-B sensor | excellent ✅ |
-| Virtual motor error against the reference | 5 % | 2 % | 0.52 % (float port against double reference, simulation) | excellent ✅ |
-| Board use at 100 MHz | fits, timing met | < 80 % DSP and BRAM | 70.5 % DSP, 0.4 % BRAM, WNS +0.512 ns | excellent ✅ |
+![Robust engine cut against rotor angle on both motors](results/img/cut_vs_angle.png)
 
-These targets hold **when the engine is given the motor values** (with 5 % error). Not told about a 20 % inductance drop, the cut (19.95 %) and the worst case (3.26 %) both miss their minimums (§4.4).
+<sub>Board, nominal condition: the solid line is the mean of the 12 faults at each angle, the dashed line the lowest. On the Formula EV motor the cut is close to 0 % from 310° to 30°; on the first motor some faults get 0 % over a wider band.</sub>
 
-Verification stages from the brief:
+The cut depends strongly on where the rotor is when the fault happens. Near the angles where the cut is 0 %, an exhaustive search (all 6,561 four-segment patterns and long sequences up to 60 × 5 µs, `model/probe_worst.cpp`) found no sequence that beats shorting at once, so the engine shorts there ([`docs/worst_case_study.md`](docs/worst_case_study.md) §2).
 
-| Stage | Pass when | Result |
+### 5.2 Formula EV motor: sensitivity to the assumed values
+
+The DC-link capacitor and the engine window are assumptions. Simulation, nominal condition: 32 µF → 13.3 %, 60 µF → 15.1 %, 100 µF → 15.9 %; engine window 100 µs → 13.3 %, 300 µs → 15.8 %; 0 worse faults in every case.
+
+### 5.3 Inductance and flux sweep (first motor, simulation)
+
+| True motor | Earlier engine | Robust engine |
 |---|---|---|
-| 1. Reference model | halving the step changes the peak by < 1 % | < 0.01 % ✅ |
-| 2. Table comparison | engine ≥ 10 % lower than the table in one realistic condition | 11.2–13.5 % lower in all 8 ✅ |
-| 3. HLS C simulation | 95 % of choices within 5 % of best | fixed point matches double: 99.91 % identical decisions, cut 23.37 % against 23.37 % ✅ |
-| 4. Co-simulation | same choices, ≤ 1,000 clocks | 80–89 clocks ✅ |
-| 5. Vivado | timing met at 100 MHz, < 80 % DSP/BRAM | ✅ |
-| 6. Board | slowest case ≤ 10 µs, measured with a hardware counter | 0.80 / 0.89 µs ✅ |
-| 7. Hard conditions | heat, wrong motor values, noise | heat, wrong values, unbalance, angle error, 0–5 A noise, 0–5 µs detection delay ✅ |
+| L × 0.75 | 18.68 %, 18 worse (2.85 %) | 20.53 %, 5 worse (0.70 %) |
+| L × 0.80 | 19.84 %, 10 worse (2.31 %) | 21.34 %, 0 worse |
+| L × 0.90 | 21.80 %, 2 worse | 22.26 %, 0 worse |
+| L × 1.10 | 21.86 %, 8 worse | 22.58 %, 0 worse |
+| L × 1.20 | 20.06 %, 23 worse (1.68 %) | 21.10 %, 6 worse (0.37 %) |
+| ψ × 0.85 | 20.71 %, 17 worse (1.29 %) | 21.83 %, 2 worse (0.38 %) |
+| ψ × 1.10 | 21.89 %, 4 worse | 22.17 %, 0 worse |
 
-## 6. Repository layout
+Outside the range covered by the three models (L × 0.75, L × 1.2, ψ × 0.85) a few faults are worse again. Full sweep: [`docs/worst_case_study.md`](docs/worst_case_study.md) §5.
+
+### 5.4 Ceiling reference
+
+`roll2` (`model/headroom.cpp`) knows the true detailed motor, tries every two-period sequence every 1 µs, scores each exactly, and has no time limit: 23.6–24.3 % on the first motor. The robust engine reaches 21.3–22.8 % on the board. This is the best reference controller found, not a proven maximum.
+
+### 5.5 One fault, step by step
+
+First motor, nominal, 30,000 rpm, full load, drive, rotor at 60° (board, [`one_fault_current.csv`](jupyter/volte2/board_run_robust/one_fault_current.csv), 1 µs samples; the headline figure):
+
+| Strategy | Board peak | Max Vdc | Cut |
+|---|---|---|---|
+| Short at once | 1,506 A | 800 V | 0 % |
+| VOLTE robust engine | 677 A | 838 V | 55.0 % |
+
+The engine charges the DC link a little (to 838 V, under the 870 V limit) while it steers the flux down, then settles into the short at about 60 µs; the current then stays near 650 A instead of swinging to 1,506 A. This fault is at a favourable angle; the mean over all faults is 22.4 %.
+
+### 5.6 Other fault types (earlier engine, board)
+
+| Fault | Cut | Worse than short | Max Vdc |
+|---|---|---|---|
+| Top switch stuck OFF (18 states, lower short), 8 conditions | 37.45–39.47 % | 0 of 3,456 | 870.0 V |
+| Phase-B sensor +20 % gain, +40 A offset, rebuilt from the current sum | 22.70–23.29 % | 45 of 3,456 (max 0.55 %) | 870.0 V |
+| Same sensor fault, not rebuilt | 21.19–22.31 % | 353 of 3,456 (max 6.56 %) | 872.0 V |
+
+Measured with `volte_oc.bit` and the engine told the motor values ([`results/board_results_optimisation.md`](results/board_results_optimisation.md)). The robust build keeps the stuck-OFF path unchanged.
+
+## 6. Gaps in this work
+
+| Gap | What is missing | Why it matters | What would fix it |
+|---|---|---|---|
+| No real motor | Both motors are models running on the FPGA (hardware-in-the-loop style) | Real machines have effects no model has | A test on a real motor and inverter, or a commercial real-time simulator |
+| No real sensors | Currents, angle and voltage come from the virtual motor; noise and delay are simulated | Real sensors add filtering delay and offsets | Connect real current and position sensors to the engine |
+| Fault detection not built | The engine is told the fault type and starts at once | Detection takes time (gate-driver desaturation detection: about 1–3 µs) | Add a detector and measure the cut with its delay (earlier engine on the board with a simulated 0–5 µs delay: 23.1–23.4 %) |
+| Unbalanced resistance | Formula EV motor: 58 worse faults, up to 6.6 % | A damaged winding is a realistic second fault | A fourth model with unbalanced resistance, or detect the unbalance |
+| Robustness range | Checked at the three model values and a sweep; outside L × 0.8–1.1 and ψ × 0.9–1.1 a few faults are worse (max 0.70 %) | Larger parameter errors happen with temperature and ageing | Wider model set, or an online estimate of L and ψ |
+| Assumed Formula EV values | DC voltage, capacitor and current limit are not in the paper | The cut moves from 13.3 % to about 16 % with the capacitor | Use a motor with a full published drive specification, or measured values |
+| Rivals reimplemented | The published methods were adapted by this project to a stuck switch | Their authors may tune them better | Ask the authors, or test their own code on the same faults |
+| Ceiling | `roll2` is the best reference found | The true maximum may be higher | A longer look-ahead search on a sample of faults |
+| 1 worse fault on the board | First motor, L_minus20: 0.16 % worse, where simulation predicted 0 | Small differences between fixed-point motor and model | Find the fault in the board CSV and compare step by step |
+
+**Next steps**, in order:
+1. Fix the unbalanced-resistance weakness (fourth model) and re-run both motors.
+2. Add a fault-detection delay and real sensor noise to the board test.
+3. Test on a motor with a full published drive specification.
+4. A real motor test.
+
+## 7. Repository layout
 
 ```
 .
 ├── model/                  C++17 reference model and studies (no Xilinx tools needed)
-│   ├── motor.hpp             detailed PMSM + inverter with stuck switch, diode/floating-phase logic
-│   ├── cases.hpp             432-fault test set and the 8 conditions
-│   ├── check_model.cpp       stage 1: time-step convergence
-│   ├── check_vm.cpp          float virtual-motor port vs the double reference
-│   ├── oracle.cpp            exhaustive search over all 6,561 open-loop options
-│   ├── study.cpp/.hpp        stored-table selection and comparison
-│   ├── headroom.cpp          ceiling test (roll2 reference controller)
-│   ├── mpc.hpp, mpc_eval.cpp closed-loop engine study
-│   ├── export_cases.cpp      final evaluation, writes the board test set and simulation_results.md
-│   └── Makefile
-├── hls/                    Vitis HLS (2026.1): engine and virtual motor sources, testbenches, run.sh, packaged IP, reports
-├── vivado/                 Vivado (2026.1)
-│   ├── scripts/build.tcl     project → block design → bitstream → reports
-│   ├── scripts/volte_bd.tcl  block design (PS7, IPs, SmartConnect, register slices, address map)
-│   ├── rtl/volte_latmon.v    latency monitor
-│   ├── timing_fix/           re-place / re-route script and its reports
-│   └── reports/              timing, utilization, power of volte_oc.bit
-├── jupyter/volte2/         ← copy this folder to the board (current build)
-│   ├── volte_oc.bit / .hwh   overlay to use (timing-fixed)
-│   ├── volte.bit / .hwh      first build of the same design, identical results
-│   ├── volte_driver.py       PYNQ driver (register maps, fixed-point formats, run/replay/latency)
-│   ├── volte_optimisation_test.ipynb  the full board test
-│   ├── volte_cases.json      test set with simulation reference results
-│   ├── golden_replay.csv     256 state packets + expected decisions
-│   └── board_run_stride1/    results of the full run (JSON, executed notebook, plot)
-├── jupyter/volte/          older build (one fault type), kept for reference
-├── results/                board_results_optimisation.md (current), board_results.md (older build),
-│                           simulation_results.md, headroom_all.txt, make_board_results.py, show_results.py
-└── docs/                   project brief, development log, figures
+│   ├── motor.hpp, cases.hpp  detailed PMSM + inverter with stuck switch; 432-fault test set, 8 conditions
+│   ├── motor_fev.cpp         Formula EV motor study, writes results/fev_motor/*.csv and the board test set
+│   ├── literature.cpp        published methods adapted to a stuck switch, and both VOLTE engines
+│   ├── worstcase.cpp         worst-case study, robust engine, parameter sweeps
+│   ├── probe_worst.cpp       exhaustive search on single faults
+│   ├── headroom.cpp          ceiling reference (roll2)
+│   ├── oracle.cpp, study.*   exhaustive open-loop options, stored table
+│   └── export_cases.cpp      first-motor board test set
+├── hls/                    Vitis HLS 2026.1: engine and virtual motor sources, testbenches, run.sh, packaged IP, reports
+├── vivado/                 Vivado 2026.1: build.tcl, block design, latency monitor RTL, timing fix, reports
+├── jupyter/volte2/         ← copy this folder to the board
+│   ├── volte_robust.bit/.hwh  robust engine (use this)
+│   ├── volte_oc.bit/.hwh      earlier engine
+│   ├── volte_driver.py        PYNQ driver
+│   ├── robust_board_test.py   board test: old against robust engine, CSV for every fault
+│   ├── capture_robust_fault.py one-fault waveform
+│   ├── volte_cases.json, volte_cases_fev.json  test sets for both motors
+│   ├── board_run_robust/      board results of this build (CSV, JSON)
+│   └── board_run_stride1/     board results of the earlier build
+├── results/                simulation results, fev_motor/ CSVs, figures and the scripts that draw them
+└── docs/                   comparative study, worst-case study, project brief, figures
 ```
 
-## 7. How to reproduce
+## 8. How to reproduce
 
-**Requirements:**
-- `g++` with OpenMP (tested with 11.4), for the model
-- AMD Vitis / Vivado 2026.1, for HLS and the bitstream
-- a PYNQ-Z2 with PYNQ 2.5 (Python 3.6.5)
+Requirements: `g++` with OpenMP, AMD Vitis and Vivado 2026.1, a PYNQ-Z2 with PYNQ 2.5. Keep the repository in a path without spaces (Vitis rejects them).
 
-Keep the repository in a path **without spaces**, because Vitis rejects them.
-
-### Model and simulation results
+**Model**
 ```bash
-cd model
-make            # build all programs
-make check      # stage 1 + virtual-motor port check
-make results    # exhaustive oracle (about 6.5 min per condition), then the final evaluation
-ONLY=roll2 ./headroom 100 nominal hot_magnets L_minus20 hot_and_L unusual_currents angle_error_3deg unbalanced combined
+cd model && make
+./literature                 # first motor: all methods, both engines -> results/literature_rivals.txt
+./motor_fev                  # Formula EV motor -> results/fev_motor/*.csv, jupyter/volte2/volte_cases_fev.json
+HWROBUST=3 RELSH=10 TMAX=100 LSCALE=0.8 ./worstcase nominal   # one point of the sweep
 ```
 
-### HLS
+**HLS**
 ```bash
-cd hls
-export XILINX_VITIS=/path/to/Vitis/2026.1   # or source its settings64.sh
-./run.sh engine csim            # fixed-point engine against the double engine (full test set)
-./run.sh engine cosim           # RTL co-simulation, latency in reports/engine
-./run.sh vmotor csim            # virtual motor: open loop, closed loop, replay
+cd hls && export XILINX_VITIS=/path/to/Vitis/2026.1
+./run.sh engine csim && ./run.sh engine cosim       # fixed point against double; RTL co-simulation
 ./run.sh engine_axis synth && ./run.sh engine_axis package
-./run.sh vmotor synth && ./run.sh vmotor package
 ```
 
-### Bitstream
+**Vivado**
 ```bash
 cd vivado
-vivado -mode batch -source scripts/build.tcl     # about 20 min; writes output/volte.bit, .hwh and reports
-vivado -mode batch -source timing_fix/overconstrain.tcl -tclargs build/volte.runs/impl_1   # timing fix → *_oc.bit
+vivado -mode batch -source scripts/build.tcl -tclargs robust      # -> output_robust/volte_robust.bit
+cd build_robust/volte.runs/impl_1 && vivado -mode batch -source ../../../timing_fix/overconstrain.tcl -tclargs .
 ```
-Place-and-route results can differ slightly between runs and machines; the engine's decisions do not (the replay test checks this).
 
-### Board
-Copy `jupyter/volte2/` to `~/jupyter_notebooks/` on the PYNQ-Z2. Open `volte_optimisation_test.ipynb` in Jupyter and run all cells: about 45 min with `STRIDE = 1` (all faults), about 12 min with `STRIDE = 4`.
-
+**Board** (copy `jupyter/volte2/` to `~/jupyter_notebooks/`; loading an overlay needs root, Jupyter runs as root)
 ```python
-from volte_driver import *
-vol = Volte("volte_oc.bit")                     # loads the overlay, sets FCLK0 = 100 MHz
-cases = load_cases(); cond = cases["conditions"][0]; k = cond["cases"][0]
-r = vol.run(cond, k, MODE_CLOSED)               # VOLTE engine on the virtual motor
-print(r["pk"], r["vmax"], vol.latency())        # peak demag current, max Vdc, engine latency
+%run robust_board_test.py                                   # first motor, all 8 conditions, about 36 min
+%run robust_board_test.py --cases volte_cases_fev.json      # Formula EV motor
+%run capture_robust_fault.py                                # one-fault waveform
 ```
+Then `python3 results/make_readme_figures.py` redraws the figures from the CSV files. The board run is deterministic (fixed test sets, seeded noise).
 
-The board run is deterministic: the test cases are fixed in `volte_cases.json` and the sensor noise comes from a seeded hardware LFSR, so rerunning the notebook gives the same numbers. Both bitstreams gave identical engine peaks.
+## 9. Lessons learned
 
-Board notes: PYNQ 2.5 runs Python 3.6 (`math.remainder` is not available; the notebook uses `x − 2π·round(x/2π)`); PYNQ 2.5 does not set FCLK0 from the `.hwh`, so the driver sets 100 MHz; loading an overlay needs root (Jupyter runs as root).
+- **Stream ordering in HLS.** In replay mode, the write to the engine and the read of its decision had no data dependence, so HLS scheduled the read first. It deadlocked on the board while C simulation and a pre-loaded co-simulation passed. The exchange now sits in a `PROTOCOL fixed` region with an explicit wait, checked by RTL co-simulation.
+- **PYNQ 2.5 clock.** The overlay does not program FCLK0 from the `.hwh` on this PYNQ version, so the design ran at 62.5 MHz. The driver now sets 100 MHz explicitly.
+- **Timing fix without touching the design.** Two builds missed timing by 0.04–0.10 ns. Re-placing and re-routing the same netlist with 0.5 ns of extra setup margin, then checking against the real constraint, gave +0.51 and +0.18 ns ([`vivado/timing_fix/overconstrain.tcl`](vivado/timing_fix/overconstrain.tcl)).
+- **Fitting three models into one pipeline slot.** The first robust version (exact models for every state) needed 104–114 cycles and 150 DSPs. Restricting to clamped states made the extra models linear in the nominal prediction; dropping a term that never decides and an 18-bit square root brought it to 78 cycles and 110 DSPs. LUT multipliers were tried and dropped: 11 ns for a 25 × 18-bit product.
+- **No wide dividers.** A 32-bit signed divide in the virtual motor failed timing by 1.39 ns; lookup tables and a narrow divide fixed it.
+- **An online estimator that looked right on average but not per fault.** A least-squares fit of L and ψ tracked the mean well, but the per-fault spread (about ±100 A on 630 A, from saliency and the 5th harmonic) lowered the cut; the three-model check replaced it.
+- **Fair tests.** The virtual motor is richer than the engine's model, the stored table and the published methods are tuned on angles never used for testing, and the engine is not told when the true motor changes.
 
-Regenerate the report and the terminal summary: `python3 results/make_board_results.py . && python3 results/show_results.py`.
+## 10. License and author
 
-## 8. Design notes and lessons
+MIT, see [`LICENSE`](LICENSE). This is a research and test-bench prototype: do not connect it to a real high-voltage motor without qualified supervision and independent hardware protection.
 
-- **Closed loop beats a table because the table can't react.** Re-deciding every 1 µs from the measured state lets the engine follow the flux, which the table can't do. The table's 32 options are fixed patterns, and even all 6,561 open-loop options reach only about 13 %.
-- **Shared angle chain.** The rotor angle and back-EMF don't depend on the switch state. The engine computes them once per decision instead of once per candidate, and the result is bit-identical.
-- **No wide dividers.** The engine takes leg codes from 16-entry lookup tables instead of `st/3`, `st%3`. An earlier virtual-motor build decoded the option code with a 32-bit signed divide and failed timing at −1.39 ns. The current version uses a narrow 13-bit divide and passes.
-- **Stream ordering in HLS.** In replay mode the write to the engine and the read of its decision have no data dependence. HLS was free to schedule the read first, which deadlocked on the board, while C-sim and a pre-loaded co-sim both passed. The exchange is now in a `PROTOCOL fixed` region with an explicit wait, and it is checked by RTL co-simulation.
-- **PYNQ 2.5 clocks.** The overlay does not program FCLK0 from the `.hwh` on this PYNQ version, so the board stayed at 62.5 MHz. The driver now sets 100 MHz explicitly.
-- **Fair test.** The virtual motor uses a richer model than the engine (saliency Ld 38 / Lq 46 µH, q-axis saturation, 2 % 5th-harmonic flux, 1.2 V diode drops, unbalanced winding). The stored table is chosen on training angles that are never used for testing.
-
-## 9. Limitations
-
-- The motor is **simulated** on the FPGA with **assumed** values (ψ = 0.024 Wb, Ld / Lq = 38 / 46 µH, 4 pole pairs, 800 V, 150 µF with the battery contactor open), within public F1 speed and power limits. They are not real MGU-K data, and no real motor was tested.
-- The engine relies on **being given the motor values**. It needs the inductance to within about 15 %; at −20 % unknown to it, it misses the cut and worst-case targets.
-- Fault **detection** is not part of the measured latency, and is not implemented: the engine is started with the fault type set. The sensor-fault rebuild assumes the faulty sensor is known to be phase B.
-- The ceiling (`roll2`) is the best reference controller found, not a proven optimum.
-- The cut varies strongly with rotor angle at the fault (about 5 % to 43 %); the 23 % is an average.
-- This is a research and test-bench prototype. It must **not** be connected to a real high-voltage motor without qualified supervision and independent hardware protection.
-
-## License
-
-MIT, see [`LICENSE`](LICENSE).
-
-## Author
-
-Adeeb Ali
+Author: Adeeb Ali

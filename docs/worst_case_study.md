@@ -3,7 +3,7 @@
 All numbers in this file are from the C++ model (`model/worstcase.cpp`, `model/probe_worst.cpp`)
 and the HLS flow (C-simulation, synthesis, RTL co-simulation) of the fixed-point engine. 432 test faults per condition, phase-A top
 switch stuck ON, cut = mean of (short peak − method peak) / short peak, peak = max(−i_d).
-They are **simulation** results; the board numbers in the README are from the older build.
+Sections 1–7 are **simulation** results; §8 has the Vivado and board results of the robust build.
 
 ## 1. The question
 
@@ -167,8 +167,9 @@ RTL co-simulation (`hls/run.sh engine cosim`, Verilog, 200 random states, both f
 and 3): **Pass**, 200 / 200 decisions equal to the double reference, latency 77–90 cycles
 (average 84). Report: `hls/reports/engine/volte_engine_cosim.rpt`.
 
-Not yet measured: Vivado implementation (DSP, LUT, timing after place and route) and the board run;
-the old engine's HLS estimate was 92 DSP against 90 after implementation.
+Vivado (whole design with the virtual motor, after place and route and the timing fix): 172 / 220
+DSP, 30,990 LUT, WNS +0.183 ns, WHS +0.028 ns at 100 MHz ([`vivado/reports_robust/`](../vivado/reports_robust)).
+On the board the decision takes 77–82 cycles (0.77–0.82 µs, hardware counter).
 
 ## 7. Against the published methods (same 432 faults, adapted to the stuck switch)
 
@@ -193,7 +194,15 @@ table) makes some faults worse; the robust engine makes none worse in any of the
 8 × 432 = 3,456 faults, and its average cut is 4.5–5.7 times that of the best published reaction
 adapted to this fault (the stepwise two-phase short).
 
-## 8. Build and test on the board
+## 8. Board results (robust bitstream `volte_robust.bit`, engine not told the motor values)
+
+First motor, all 8 conditions × 432 faults: robust engine **21.34–22.75 %**, **1 fault worse** than the
+short (L_minus20, 0.16 %), DC link ≤ 870.0 V. The same bitstream with the robust check off (margin
+J/512): 19.82–23.24 %, 30 faults worse (max 2.20 %). Board and simulation agree within 0.02 points.
+Formula EV motor (published values, `model/motor_fev.cpp`): see the README §4.2; per-fault CSV files in
+[`jupyter/volte2/board_run_robust/`](../jupyter/volte2/board_run_robust).
+
+## 8a. Build and test on the board
 
 The robust engine is the same IP (`hls/ip/volte_engine_axis.zip`, `volte_engine_axis:1.0`) with five
 more AXI-Lite registers after the old ones (old offsets unchanged):

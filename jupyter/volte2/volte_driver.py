@@ -235,8 +235,9 @@ class Volte(object):
         m = cond["motor"]
         L = cond["engine_L"] if told else cond.get("nominal_L", 38e-6)
         psi = cond["engine_psi"] if told else cond.get("nominal_psi", 0.024)
-        return self.set_engine(case["w"], L=L, psi=psi,
-                               R=m["engine_R"], C=m["engine_C"], fault=fault, relsh=relsh, nmod=nmod)
+        return self.set_engine(case["w"], L=L, psi=psi, R=m["engine_R"], C=m["engine_C"],
+                               vlim=cond.get("vlim_engine", 870.0), hyst=cond.get("hyst", 1.0),
+                               fault=fault, relsh=relsh, nmod=nmod)
 
     # -- latency monitor ---------------------------------------------------
     def clear_latency(self):

@@ -1,0 +1,49 @@
+condition,method,cut_percent,faults_worse_than_short,max_worse_percent,faults_over_620V,max_vdc_V
+nominal,short now,0.00,0,0.00,0,550.0
+nominal,all off 20 us,0.08,198,4.26,0,582.9
+nominal,freewheel then short by speed (2025),0.10,54,4.26,0,582.9
+nominal,stepwise two-phase short (2022),0.63,9,2.32,0,582.9
+nominal,VOLTE engine,13.63,36,2.42,0,599.5
+nominal,VOLTE robust engine,13.33,0,0.00,0,595.2
+hot_magnets,short now,0.00,0,0.00,0,550.0
+hot_magnets,all off 20 us,0.10,197,4.43,0,582.2
+hot_magnets,freewheel then short by speed (2025),0.13,53,4.43,0,582.2
+hot_magnets,stepwise two-phase short (2022),0.65,9,2.69,0,582.2
+hot_magnets,VOLTE engine,14.15,59,4.14,0,600.0
+hot_magnets,VOLTE robust engine,14.28,0,0.00,0,588.8
+L_minus20,short now,0.00,0,0.00,0,550.0
+L_minus20,all off 20 us,0.04,184,3.56,0,581.9
+L_minus20,freewheel then short by speed (2025),0.06,56,3.56,0,581.9
+L_minus20,stepwise two-phase short (2022),0.57,10,1.86,0,581.9
+L_minus20,VOLTE engine,12.94,9,1.02,0,599.7
+L_minus20,VOLTE robust engine,12.28,0,0.00,0,588.1
+hot_and_L,short now,0.00,0,0.00,0,550.0
+hot_and_L,all off 20 us,0.06,198,3.79,0,581.0
+hot_and_L,freewheel then short by speed (2025),0.08,54,3.79,0,581.0
+hot_and_L,stepwise two-phase short (2022),0.59,9,2.00,0,581.0
+hot_and_L,VOLTE engine,13.86,33,1.40,0,596.3
+hot_and_L,VOLTE robust engine,13.34,0,0.00,0,584.5
+unusual_currents,short now,0.00,0,0.00,0,550.0
+unusual_currents,all off 20 us,0.06,207,4.50,0,591.9
+unusual_currents,freewheel then short by speed (2025),0.10,52,4.06,0,591.9
+unusual_currents,stepwise two-phase short (2022),0.63,10,2.23,0,590.6
+unusual_currents,VOLTE engine,13.68,55,2.29,0,600.0
+unusual_currents,VOLTE robust engine,13.41,0,0.00,0,578.2
+angle_error_3deg,short now,0.00,0,0.00,0,550.0
+angle_error_3deg,all off 20 us,0.08,198,4.26,0,582.9
+angle_error_3deg,freewheel then short by speed (2025),0.10,54,4.26,0,582.9
+angle_error_3deg,stepwise two-phase short (2022),0.70,9,2.18,0,582.9
+angle_error_3deg,VOLTE engine,13.58,37,3.00,0,599.2
+angle_error_3deg,VOLTE robust engine,13.29,0,0.00,0,597.5
+unbalanced,short now,0.00,0,0.00,0,550.0
+unbalanced,all off 20 us,0.13,190,5.15,0,582.9
+unbalanced,freewheel then short by speed (2025),0.08,58,5.15,0,582.9
+unbalanced,stepwise two-phase short (2022),0.35,26,4.02,0,582.7
+unbalanced,VOLTE engine,8.88,115,16.79,0,599.9
+unbalanced,VOLTE robust engine,9.76,58,6.59,0,594.2
+combined,short now,0.00,0,0.00,0,550.0
+combined,all off 20 us,0.06,217,4.18,0,587.3
+combined,freewheel then short by speed (2025),0.11,59,4.18,0,587.3
+combined,stepwise two-phase short (2022),0.70,10,2.77,0,583.6
+combined,VOLTE engine,14.29,54,2.24,0,599.5
+combined,VOLTE robust engine,14.03,0,0.00,0,597.2

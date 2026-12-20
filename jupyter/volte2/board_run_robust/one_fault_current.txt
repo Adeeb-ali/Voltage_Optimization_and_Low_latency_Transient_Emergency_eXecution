@@ -1,0 +1,1 @@
+Nominal, 30000 rpm, load 100 %, drive, rotor 60 deg: peak 1506 A -> 677 A (55.0 % lower), max Vdc 838 V

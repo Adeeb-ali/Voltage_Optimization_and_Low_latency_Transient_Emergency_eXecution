@@ -47,3 +47,5 @@ vivado/volte_opt/
 # model binaries
 model/worstcase
 model/probe_worst
+vivado/output_*/
+model/motor_fev
